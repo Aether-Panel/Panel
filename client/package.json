@@ -10,7 +10,7 @@
   "resolutions": {
     "@opentelemetry/core": "2.10.0",
     "@opentelemetry/auto-instrumentations-node": "^0.81.1",
-    "@opentelemetry/sdk-node": "^0.300.0",
+    "@opentelemetry/sdk-node": "^0.301.2",
     "protobufjs": "8.7.1",
     "esbuild": "^0.28.1",
     "uuid": "^11.1.1",
@@ -33,7 +33,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.6",
     "@opentelemetry/auto-instrumentations-node": "^0.81.1",
-    "@opentelemetry/sdk-node": "^0.300.0",
+    "@opentelemetry/sdk-node": "^0.301.2",
     "adm-zip": "^0.6.0",
     "astro": "^7.4.12",
     "brace-expansion": "^5.0.9",
