@@ -3,3 +3,8 @@ allowBuilds:
   esbuild: true
   protobufjs: true
   sharp: true
+
+# Security override for CVE-2026-144292 (HIGH): monaco-editor pins dompurify <3.5.0.
+# Remove this override once monaco-editor depends on dompurify >=3.5.0.
+overrides:
+  dompurify: '>=3.5.0 <4.0.0'

@@ -19,6 +19,12 @@ La cuenta propia (`/api/self`), las preferencias de cada usuario (`/api/userSett
 | GET | `/api/self/sshkeys` | `self.edit` | Las claves públicas SFTP propias |
 | POST | `/api/self/sshkeys` | `self.edit` | Añade una clave |
 | DELETE | `/api/self/sshkeys/:id` | `self.edit` | Quita una clave |
+| GET | `/api/self/github` | `self.edit` | Estado de vinculación con GitHub |
+| DELETE | `/api/self/github` | `self.edit` | Desvincula la cuenta de GitHub |
+| POST | `/api/self/github/device` | `self.edit` | Inicia el flujo Device Code de GitHub |
+| POST | `/api/self/github/device/poll` | `self.edit` | Sondea el flujo Device Code de GitHub |
+| GET | `/api/self/github/repos` | `self.edit` | Lista los repositorios de GitHub del usuario |
+| GET | `/api/self/github/repos/:owner/:repo/branches` | `self.edit` | Lista las ramas de un repositorio |
 | GET | `/api/userSettings` | `login` | Las preferencias propias |
 | PUT | `/api/userSettings/:key` | `login` | Guarda una preferencia |
 | GET | `/api/users` | `users.info.search` | Busca usuarios (paginado) |

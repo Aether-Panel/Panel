@@ -20,7 +20,7 @@ El núcleo del panel está en GitHub bajo licencia Apache 2.0. Sin versiones ent
 
 ### Privacidad por Diseño
 
-El panel se ejecuta en tu servidor. Nosotros no recopilamos nada. No hay recolección de estadísticas de uso, no hay telemetría, no hay rastreadores. Lo que pasa en tu servidor, se queda en tu servidor.
+El panel se ejecuta en tu servidor. No hay rastreadores ni telemetría invasiva. Por defecto, el panel envía únicamente un conteo diario anónimo (ID derivado de forma unidireccional, versión del panel y número de servidores) a `https://stats.aetherpanel.es/v1/ping` para mostrar la cifra de paneles activos, sin direcciones, nombres, usuarios ni configuraciones, y se puede desactivar con `panel.stats.enabled=false`.
 
 ### Comunidad, No Clientes
 
@@ -33,7 +33,7 @@ Al ser open source (Apache 2.0), cualquiera puede auditar el código. No hay bin
 
 ## Datos que Recopilamos
 
-**En tu instalación del panel:** No recopilamos absolutamente nada. El panel no tiene telemetría ni reporta estadísticas de uso. Sí contacta con algunos servicios externos: unos pocos siempre (los avatares de usuario y la comprobación de actualizaciones cuando un administrador abre el panel) y el resto solo cuando se configuran o se usan. La lista está en [Servicios externos que contacta el panel](#servicios-externos-que-contacta-el-panel).
+**En tu instalación del panel:** El panel envía por defecto un conteo diario anónimo a `https://stats.aetherpanel.es/v1/ping` con un identificador derivado de forma unidireccional (SHA-256 de la clave de sesión), la versión del panel y el número total de servidores gestionados (sin IPs, nombres, usuarios ni configuraciones); puedes desactivarlo con `panel.stats.enabled=false`. Además, contacta con algunos servicios externos: unos pocos siempre (los avatares de usuario y la comprobación de actualizaciones cuando un administrador abre el panel) y el resto solo cuando se configuran o se usan. La lista está en [Servicios externos que contacta el panel](#servicios-externos-que-contacta-el-panel).
 
 **En nuestra comunidad (Discord, GitHub, página web):** Si decides interactuar con nosotros, recopilamos voluntariamente:
 
@@ -89,8 +89,8 @@ Las votaciones nos permiten saber qué características priorizar. Los resultado
 **Lo que NO hacemos (y jamás haremos):**
 
 - No vendemos ni compartimos datos personales con terceros
-- No implementamos telemetría en el panel
-- No recolectamos estadísticas de uso del panel
+- No implementamos telemetría invasiva ni rastreadores en el panel (el conteo diario anónimo de paneles activos es opcional y se desactiva con `panel.stats.enabled=false`)
+- No recolectamos datos personales, IPs, nombres ni configuraciones de tu panel
 - No tenemos servicios cloud obligatorios
 - No monetizamos datos de usuarios
 - El panel principal es 100% gratuito y open source (Apache 2.0) — nunca pondremos funciones del panel tras un paywall

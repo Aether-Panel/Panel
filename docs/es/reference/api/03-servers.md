@@ -41,6 +41,8 @@ La mayoría de las rutas bajo `/api/servers/:serverId/` se reenvían al daemon d
 | POST | `/api/servers/:serverId/restart` | `server.start` y `server.stop` | Reinicia (nodo) |
 | POST | `/api/servers/:serverId/kill` | `server.kill` | Mata el proceso (nodo) |
 | POST | `/api/servers/:serverId/install` | `server.install` | Ejecuta la instalación de la plantilla (nodo) |
+| GET | `/api/servers/:serverId/github/install` | `server.install` | Estado de la instalación desde GitHub (nodo) |
+| POST | `/api/servers/:serverId/github/install` | `server.install` | Instala o reemplaza los archivos del servidor desde un repositorio de GitHub |
 | POST | `/api/servers/:serverId/reload` | `server.reload` | Vuelve a cargar la definición desde el disco (nodo) |
 | GET | `/api/servers/:serverId/status` | `server.status` | En marcha / instalando (nodo) |
 | GET | `/api/servers/:serverId/stats` | `server.stats` | CPU, memoria, disco, red (nodo) |

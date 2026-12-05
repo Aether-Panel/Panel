@@ -14,6 +14,8 @@ const LOGOS: Record<string, { file: string; plate?: boolean }> = {
     php: { file: 'php.svg', plate: true },
     laravel: { file: 'laravel.svg', plate: true },
     dotnet: { file: 'dotnet.svg' },
+    // containers and generic apps
+    docker: { file: 'docker.svg' },
     // databases and services
     mariadb: { file: 'mariadb.svg', plate: true },
     mongodb: { file: 'mongodb.svg', plate: true },
