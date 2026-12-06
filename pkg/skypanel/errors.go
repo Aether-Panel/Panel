@@ -211,6 +211,7 @@ var ErrDiscordTestFailed = func(webhooks []string) *Error {
 }
 
 var ErrNotificationLanguage = CreateError("the notification language must be es or en", "ErrNotificationLanguage")
+var ErrInvalidSessionExpiration = CreateError("session expiration must be between 1 and 8760 hours, or never", "ErrInvalidSessionExpiration")
 
 // ErrOffsitePeriodicHours and ErrOffsiteKeep refuse a periodic off-site copy setting the panel
 // does not offer, globally or for one server

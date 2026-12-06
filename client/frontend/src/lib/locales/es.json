@@ -195,6 +195,24 @@
       "languageAppliesNow": "El cambio se aplica al momento.",
       "sectionTitle": "Preferencias"
     },
+    "session": {
+      "title": "Caducidad de la sesión",
+      "description": "Controla cuánto tiempo permanece iniciada tu cuenta sin actividad o mantenla siempre activa.",
+      "enableLabel": "Caducar sesión por inactividad",
+      "enableHint": "Desactívalo para mantener la sesión iniciada aunque cierres el navegador o apagues el PC.",
+      "durationLabel": "Tiempo de inactividad",
+      "preset1h": "1 hora (por defecto)",
+      "preset12h": "12 horas",
+      "preset24h": "24 horas (1 día)",
+      "preset168h": "7 días",
+      "preset720h": "30 días",
+      "presetCustom": "Personalizado (horas)",
+      "customHoursLabel": "Horas (1 - 8760)",
+      "neverWarning": "Tu sesión permanecerá activa incluso tras reiniciar el equipo. Úsalo solo en dispositivos personales de confianza.",
+      "save": "Guardar configuración de sesión",
+      "saved": "Configuración de sesión actualizada.",
+      "invalidHours": "Introduce un número entero de horas entre 1 y 8760."
+    },
     "accountDetails": {
       "title": "Cambiar detalles de la cuenta",
       "username": "Nombre de usuario",

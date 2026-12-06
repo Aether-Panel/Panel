@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { UserAvatar } from '@/components/user-avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/providers';
@@ -80,7 +81,7 @@ function Field({ id, label, children }: Readonly<{ id: string; label: string; ch
 
 export default function ProfileSettingsPage() {
   const { user, fetchSelf } = useAuth();
-  const { otpEnabled, oauthClients, loading, updateDetails, startOtpEnroll, validateOtpEnroll, disableOtp, regenerateRecoveryCodes, createOauthClient, deleteOauthClient } = useProfile();
+  const { otpEnabled, oauthClients, sessionExpiration, loading, updateDetails, updateSessionExpiration, startOtpEnroll, validateOtpEnroll, disableOtp, regenerateRecoveryCodes, createOauthClient, deleteOauthClient } = useProfile();
   const { t, language, setLanguage } = useTranslations();
 
   const [isMounted, setIsMounted] = useState(false);
@@ -103,12 +104,33 @@ export default function ProfileSettingsPage() {
   const [codePrompt, setCodePrompt] = useState<null | 'disable' | 'regenerate'>(null);
   const [promptToken, setPromptToken] = useState('');
 
+  // Session expiration state
+  const SESSION_PRESETS = ['1h', '12h', '24h', '168h', '720h'] as const;
+  const [sessionExpireEnabled, setSessionExpireEnabled] = useState(true);
+  const [sessionPreset, setSessionPreset] = useState<string>('1h');
+  const [customHours, setCustomHours] = useState<string>('24');
+
   useEffect(() => {
     setIsMounted(true);
     if (user) {
       setDetailsForm({ username: user.username, email: user.email, password: '' });
     }
   }, [user]);
+
+  useEffect(() => {
+    const val = (sessionExpiration || '1h').trim().toLowerCase();
+    if (val === 'never' || val === '0') {
+      setSessionExpireEnabled(false);
+      return;
+    }
+    setSessionExpireEnabled(true);
+    if ((SESSION_PRESETS as readonly string[]).includes(val)) {
+      setSessionPreset(val);
+    } else {
+      setSessionPreset('custom');
+      setCustomHours(val.replace(/h$/, '') || '24');
+    }
+  }, [sessionExpiration]);
 
   if (!isMounted) {
     return null;
@@ -372,6 +394,95 @@ export default function ProfileSettingsPage() {
                 </Button>
               )}
             </div>
+          </div>
+        </ProfileSection>
+
+        {/* Session expiration */}
+        <ProfileSection id="profile-session" title={t('profileSettings.session.title')} description={t('profileSettings.session.description')}>
+          <div className="max-w-md space-y-4">
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-border/60 p-4">
+              <div className="space-y-1">
+                <Label htmlFor="session-expire-toggle" className="text-sm font-medium">
+                  {t('profileSettings.session.enableLabel')}
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {t('profileSettings.session.enableHint')}
+                </p>
+              </div>
+              <Switch
+                id="session-expire-toggle"
+                checked={sessionExpireEnabled}
+                onCheckedChange={setSessionExpireEnabled}
+              />
+            </div>
+
+            {sessionExpireEnabled ? (
+              <div className="space-y-3">
+                <Field id="session-duration" label={t('profileSettings.session.durationLabel')}>
+                  <Select value={sessionPreset} onValueChange={setSessionPreset}>
+                    <SelectTrigger id="session-duration">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1h">{t('profileSettings.session.preset1h')}</SelectItem>
+                      <SelectItem value="12h">{t('profileSettings.session.preset12h')}</SelectItem>
+                      <SelectItem value="24h">{t('profileSettings.session.preset24h')}</SelectItem>
+                      <SelectItem value="168h">{t('profileSettings.session.preset168h')}</SelectItem>
+                      <SelectItem value="720h">{t('profileSettings.session.preset720h')}</SelectItem>
+                      <SelectItem value="custom">{t('profileSettings.session.presetCustom')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                {sessionPreset === 'custom' && (
+                  <Field id="session-custom-hours" label={t('profileSettings.session.customHoursLabel')}>
+                    <Input
+                      id="session-custom-hours"
+                      type="number"
+                      min={1}
+                      max={8760}
+                      step={1}
+                      value={customHours}
+                      onChange={(e) => setCustomHours(e.target.value)}
+                    />
+                  </Field>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                <p>{t('profileSettings.session.neverWarning')}</p>
+              </div>
+            )}
+
+            <Button
+              type="button"
+              disabled={loading}
+              onClick={async () => {
+                let targetValue = 'never';
+                if (sessionExpireEnabled) {
+                  if (sessionPreset === 'custom') {
+                    const parsed = Number(customHours);
+                    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 8760) {
+                      sileo.error({ title: t('common.error'), description: t('profileSettings.session.invalidHours') });
+                      return;
+                    }
+                    targetValue = `${parsed}h`;
+                  } else {
+                    targetValue = sessionPreset;
+                  }
+                }
+                try {
+                  await updateSessionExpiration(targetValue);
+                  sileo.success({ title: t('common.success'), description: t('profileSettings.session.saved') });
+                } catch (err: any) {
+                  sileo.error({ title: t('common.error'), description: err.message });
+                }
+              }}
+            >
+              {loading && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {t('profileSettings.session.save')}
+            </Button>
           </div>
         </ProfileSection>
 

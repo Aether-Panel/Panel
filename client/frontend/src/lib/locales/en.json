@@ -195,6 +195,24 @@
       "languageAppliesNow": "The change applies immediately.",
       "sectionTitle": "Preferences"
     },
+    "session": {
+      "title": "Session expiration",
+      "description": "Control how long your account stays signed in without activity, or keep it always active.",
+      "enableLabel": "Expire inactive sessions",
+      "enableHint": "Turn this off to stay signed in after closing the browser or turning off your PC.",
+      "durationLabel": "Inactivity timeout",
+      "preset1h": "1 hour (default)",
+      "preset12h": "12 hours",
+      "preset24h": "24 hours (1 day)",
+      "preset168h": "7 days",
+      "preset720h": "30 days",
+      "presetCustom": "Custom (hours)",
+      "customHoursLabel": "Hours (1 - 8760)",
+      "neverWarning": "Your session will remain active across restarts. Only use this on trusted personal devices.",
+      "save": "Save session settings",
+      "saved": "Session settings updated.",
+      "invalidHours": "Enter a whole number of hours between 1 and 8760."
+    },
     "accountDetails": {
       "title": "Change account details",
       "username": "Username",

@@ -4,20 +4,83 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
 
 	"github.com/SkyPanel/SkyPanel/v3/internal/logging"
 	"github.com/SkyPanel/SkyPanel/v3/internal/models"
+	"github.com/SkyPanel/SkyPanel/v3/pkg/skypanel"
 	uuid "github.com/gofrs/uuid/v5"
 	"gorm.io/gorm"
 )
 
-// SessionLength is the lifetime of a session. With sliding expiration (see
-// Validate) the clock is renewed on activity, so a session only expires after
-// this much time has passed without any authenticated request.
+// SessionLength is the default lifetime of a session. With sliding expiration
+// (see Validate) the clock is renewed on activity, so a session only expires
+// after this much time has passed without any authenticated request.
 const SessionLength = time.Hour
+
+// PersistentSessionLength is the sliding lifetime used when a user disables
+// session expiration ("never"). Capped at 400 days to match browser cookie limits
+// and allow eventual cleanup of abandoned sessions.
+const PersistentSessionLength = 400 * 24 * time.Hour
+
+const (
+	// UserSessionExpirationKey is the UserSetting key storing per-user session lifetime.
+	UserSessionExpirationKey = "session_expiration"
+	// MinSessionHours and MaxSessionHours bound custom session lifetimes.
+	MinSessionHours = 1
+	MaxSessionHours = 8760
+)
+
+// ParseSessionExpiration parses and validates a user's session_expiration setting
+// ("never", "0", "", or "<hours>h" / "<hours>"), returning the duration and canonical value.
+func ParseSessionExpiration(raw string) (time.Duration, string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return SessionLength, "", nil
+	}
+	if strings.EqualFold(trimmed, "never") || trimmed == "0" {
+		return PersistentSessionLength, "never", nil
+	}
+
+	numStr := strings.TrimSuffix(strings.ToLower(trimmed), "h")
+	hours, err := strconv.Atoi(numStr)
+	if err != nil || hours < MinSessionHours || hours > MaxSessionHours {
+		return 0, "", skypanel.ErrInvalidSessionExpiration
+	}
+	return time.Duration(hours) * time.Hour, strconv.Itoa(hours) + "h", nil
+}
+
+// UserSessionLength returns the configured session lifetime for userID, falling
+// back to SessionLength if unset or invalid.
+func (ss *Session) UserSessionLength(userID uint) time.Duration {
+	if ss.DB == nil || userID == 0 {
+		return SessionLength
+	}
+	var setting models.UserSetting
+	err := ss.DB.Where("user_id = ? AND `key` = ?", userID, UserSessionExpirationKey).First(&setting).Error
+	if err != nil {
+		return SessionLength
+	}
+	d, _, err := ParseSessionExpiration(setting.Value)
+	if err != nil {
+		return SessionLength
+	}
+	return d
+}
+
+// RefreshTokenExpiration updates the expiration_time of an existing plaintext session token.
+func (ss *Session) RefreshTokenExpiration(token string, lifetime time.Duration) error {
+	hashed, err := HashToken(token)
+	if err != nil {
+		return err
+	}
+	return ss.DB.Model(&models.Session{}).
+		Where("token = ?", hashed).
+		Update("expiration_time", time.Now().Add(lifetime)).Error
+}
 
 // sessionPruneEvery is how often creating a session also deletes the expired ones. Validate
 // already ignores them, but nothing else removes the rows, so every login left one behind.
@@ -44,9 +107,10 @@ func (ss *Session) CreateForUser(user *models.User) (string, error) {
 		return "", err
 	}
 
+	lifetime := ss.UserSessionLength(user.ID)
 	session := &models.Session{
 		Token:          res,
-		ExpirationTime: time.Now().Add(SessionLength),
+		ExpirationTime: time.Now().Add(lifetime),
 		UserID:         &user.ID,
 	}
 
@@ -121,8 +185,13 @@ func (ss *Session) Validate(token string) (*models.Session, error) {
 	// Sliding expiration: renew the session while the user is active so it only
 	// expires after a stretch of true inactivity. To avoid a write on every
 	// request we only refresh once more than half the lifetime has elapsed.
-	if time.Until(session.ExpirationTime) < SessionLength/2 {
-		newExpiration := time.Now().Add(SessionLength)
+	// Client-credential sessions always use the fixed default SessionLength.
+	lifetime := SessionLength
+	if session.UserID != nil && session.ClientID == nil {
+		lifetime = ss.UserSessionLength(*session.UserID)
+	}
+	if time.Until(session.ExpirationTime) < lifetime/2 {
+		newExpiration := time.Now().Add(lifetime)
 		if upErr := ss.DB.Model(&models.Session{}).
 			Where("token = ?", session.Token).
 			Update("expiration_time", newExpiration).Error; upErr != nil {

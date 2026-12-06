@@ -30,8 +30,35 @@ function toOAuthClient(raw: any): OAuthClient {
 export function useProfile() {
     const [otpEnabled, setOtpEnabled] = useState(false);
     const [oauthClients, setOauthClients] = useState<OAuthClient[]>([]);
+    const [sessionExpiration, setSessionExpiration] = useState<string>('1h');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
+
+    const fetchSessionExpiration = async () => {
+        try {
+            const data = await api.get('/api/userSettings');
+            if (Array.isArray(data)) {
+                const entry = data.find((s: any) => s?.key === 'session_expiration');
+                setSessionExpiration(entry?.value ? String(entry.value) : '1h');
+            }
+        } catch (e: any) {
+            console.error('Failed to fetch user settings:', e);
+        }
+    };
+
+    const updateSessionExpiration = async (value: string) => {
+        setLoading(true);
+        try {
+            await api.put('/api/userSettings/session_expiration', { value });
+            setSessionExpiration(value || '1h');
+            setError(null);
+        } catch (e: any) {
+            setError(e);
+            throw e;
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const fetchOtpStatus = async () => {
         try {
@@ -128,20 +155,23 @@ export function useProfile() {
     useEffect(() => {
         void fetchOtpStatus();
         void fetchOauthClients();
+        void fetchSessionExpiration();
     }, []);
 
     return {
         otpEnabled,
         oauthClients,
+        sessionExpiration,
         loading,
         error,
         updateDetails,
+        updateSessionExpiration,
         startOtpEnroll,
         validateOtpEnroll,
         disableOtp,
         regenerateRecoveryCodes,
         createOauthClient,
         deleteOauthClient,
-        refresh: () => { void fetchOtpStatus(); void fetchOauthClients(); }
+        refresh: () => { void fetchOtpStatus(); void fetchOauthClients(); void fetchSessionExpiration(); }
     };
 }

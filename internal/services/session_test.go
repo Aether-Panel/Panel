@@ -18,7 +18,7 @@ func setupSessionTestDB(t *testing.T) *gorm.DB {
 		t.FailNow()
 	}
 
-	err = db.AutoMigrate(&models.User{}, &models.Role{}, &models.Permissions{}, &models.Client{}, &models.Server{}, &models.Session{}, &models.Node{})
+	err = db.AutoMigrate(&models.User{}, &models.Role{}, &models.Permissions{}, &models.Client{}, &models.Server{}, &models.Session{}, &models.Node{}, &models.UserSetting{})
 	if !assert.NoError(t, err) {
 		t.FailNow()
 	}
@@ -268,4 +268,82 @@ func TestSession_CreatePrunesExpiredSessions(t *testing.T) {
 	var count int64
 	db.Model(&models.Session{}).Where("token = ?", oldHash).Count(&count)
 	assert.Zero(t, count)
+}
+
+func TestParseSessionExpiration(t *testing.T) {
+	cases := []struct {
+		input     string
+		wantDur   time.Duration
+		wantCanon string
+		wantErr   bool
+	}{
+		{"", SessionLength, "", false},
+		{"never", PersistentSessionLength, "never", false},
+		{"NEVER", PersistentSessionLength, "never", false},
+		{"0", PersistentSessionLength, "never", false},
+		{"24", 24 * time.Hour, "24h", false},
+		{"168h", 168 * time.Hour, "168h", false},
+		{"8760h", 8760 * time.Hour, "8760h", false},
+		{"-1", 0, "", true},
+		{"0h", 0, "", true},
+		{"8761h", 0, "", true},
+		{"abc", 0, "", true},
+	}
+
+	for _, tc := range cases {
+		dur, canon, err := ParseSessionExpiration(tc.input)
+		if tc.wantErr {
+			assert.Error(t, err, "input %q should fail", tc.input)
+		} else {
+			assert.NoError(t, err, "input %q should succeed", tc.input)
+			assert.Equal(t, tc.wantDur, dur)
+			assert.Equal(t, tc.wantCanon, canon)
+		}
+	}
+}
+
+func TestSession_UserConfiguredExpiration(t *testing.T) {
+	db := setupSessionTestDB(t)
+	user := createTestUser(t, db)
+	ss := &Session{DB: db}
+
+	// Default is SessionLength
+	assert.Equal(t, SessionLength, ss.UserSessionLength(user.ID))
+
+	// Configure "never" -> PersistentSessionLength
+	assert.NoError(t, db.Create(&models.UserSetting{
+		UserID: user.ID,
+		Key:    UserSessionExpirationKey,
+		Value:  "never",
+	}).Error)
+
+	assert.Equal(t, PersistentSessionLength, ss.UserSessionLength(user.ID))
+
+	token, err := ss.CreateForUser(user)
+	assert.NoError(t, err)
+
+	session, err := ss.Validate(token)
+	assert.NoError(t, err)
+	assert.WithinDuration(t, time.Now().Add(PersistentSessionLength), session.ExpirationTime, time.Minute)
+
+	// RefreshTokenExpiration updates an existing session to a new duration
+	assert.NoError(t, ss.RefreshTokenExpiration(token, 48*time.Hour))
+	hashed, _ := HashToken(token)
+	var updated models.Session
+	assert.NoError(t, db.Where("token = ?", hashed).First(&updated).Error)
+	assert.WithinDuration(t, time.Now().Add(48*time.Hour), updated.ExpirationTime, time.Minute)
+
+	// Client sessions must ignore user's persistent preference and use SessionLength
+	client := &models.Client{
+		ClientID:           "client-fixed-ttl",
+		HashedClientSecret: "dummy",
+		UserID:             user.ID,
+		Name:               "client",
+	}
+	assert.NoError(t, db.Create(client).Error)
+	clientToken, err := ss.CreateForClient(client)
+	assert.NoError(t, err)
+	clientSess, err := ss.Validate(clientToken)
+	assert.NoError(t, err)
+	assert.WithinDuration(t, time.Now().Add(SessionLength), clientSess.ExpirationTime, time.Minute)
 }

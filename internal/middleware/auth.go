@@ -75,7 +75,11 @@ func AuthMiddleware(c *gin.Context) {
 	// services.Session. Skip when the token came from an Authorization header
 	// (background/API clients manage their own token lifetime).
 	if fromCookie {
-		maxAge := int(services.SessionLength / time.Second)
+		lifetime := services.SessionLength
+		if sess.UserID != nil && sess.ClientID == nil {
+			lifetime = ss.UserSessionLength(*sess.UserID)
+		}
+		maxAge := int(lifetime / time.Second)
 		SetAuthCookie(c, token, maxAge)
 	}
 }

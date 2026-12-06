@@ -185,9 +185,9 @@ func openSession(c *gin.Context, user *models.User, event models.ActivityEvent) 
 	data.Scopes = allScopes
 	data.Session = session // Expose session token for external App auth
 
-	maxAge := int(services.SessionLength / time.Second)
+	maxAge := int(ss.UserSessionLength(user.ID) / time.Second)
 
-	// Always set Secure=true for session cookie to prevent transmission over HTTP
+	// Set Secure=true when reached over HTTPS to prevent transmission over plain HTTP
 	middleware.SetAuthCookie(c, session, maxAge)
 	return data, true
 }

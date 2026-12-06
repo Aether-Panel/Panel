@@ -1,13 +1,15 @@
 package api
 
 import (
+	"net/http"
+	"time"
+
 	"github.com/SkyPanel/SkyPanel/v3/internal/middleware"
 	"github.com/SkyPanel/SkyPanel/v3/internal/models"
 	"github.com/SkyPanel/SkyPanel/v3/internal/response"
 	"github.com/SkyPanel/SkyPanel/v3/internal/scopes"
 	"github.com/SkyPanel/SkyPanel/v3/internal/services"
 	"github.com/gin-gonic/gin"
-	"net/http"
 )
 
 func registerUserSettings(g *gin.RouterGroup) {
@@ -59,14 +61,38 @@ func setUserSetting(c *gin.Context) {
 		return
 	}
 
+	value := model.Value
+	var sessionLifetime time.Duration
+	isSessionSetting := key == services.UserSessionExpirationKey
+	if isSessionSetting {
+		parsed, canonical, err := services.ParseSessionExpiration(model.Value)
+		if response.HandleError(c, err, http.StatusBadRequest) {
+			return
+		}
+		value = canonical
+		sessionLifetime = parsed
+	}
+
 	err := uss.Update(&models.UserSetting{
 		Key:    key,
 		UserID: user.ID,
-		Value:  model.Value,
+		Value:  value,
 	})
 
 	if response.HandleError(c, err, http.StatusInternalServerError) {
 		return
+	}
+
+	// Apply the new session lifetime immediately to the caller's active browser session.
+	if isSessionSetting {
+		if _, isClient := c.Get("client"); !isClient && c.Request.Header.Get("Authorization") == "" {
+			if token, cookieErr := c.Cookie("skypanel_auth"); cookieErr == nil && token != "" {
+				ss := &services.Session{DB: db}
+				if refErr := ss.RefreshTokenExpiration(token, sessionLifetime); refErr == nil {
+					middleware.SetAuthCookie(c, token, int(sessionLifetime/time.Second))
+				}
+			}
+		}
 	}
 
 	c.Status(http.StatusNoContent)
