@@ -40,7 +40,7 @@
     "braces": "^3.0.3",
     "dompurify": "^3.4.18",
     "fast-uri": "^4.2.4",
-    "js-yaml": "^5.4.3",
+    "js-yaml": "^5.5.0",
     "postcss": "^8.5.33",
     "postcss-selector-parser": "^7.2.1",
     "sharp": "^0.35.0",
