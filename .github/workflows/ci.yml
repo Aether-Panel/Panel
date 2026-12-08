@@ -115,7 +115,7 @@ jobs:
           install-go: false
 
       - name: Run gosec (Go Security)
-        uses: securego/gosec@244f1f6f4d1d0d14f89e79a73dab1219eabb5228 # master
+        uses: securego/gosec@f9d10b5c8edb2590a10683c8d1e72520491621aa # master
         with:
           args: -exclude=G104,G107,G115,G122,G204,G301,G302,G304,G306,G702,G703,G706 ./...
 
