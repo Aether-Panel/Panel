@@ -199,11 +199,33 @@ function javaImageVariable(details: any): string | null {
     return null;
 }
 
-/** Where the server runs: for Docker, the template's own Docker setup when it lists one. */
-function serverEnvironment(type: string, templateDetails: any): Record<string, any> {
-    if (type !== 'docker' || !templateDetails?.supportedEnvironments) return { type };
-    const dockerEnvTemplate = templateDetails.supportedEnvironments.find((e: any) => e.type === 'docker');
-    return dockerEnvTemplate ? { ...dockerEnvTemplate } : { type: 'docker', image: 'ubuntu:22.04' };
+type Runtime = 'docker' | 'host';
+
+export function availableRuntimes(environments: unknown): Runtime[] {
+    if (!Array.isArray(environments)) return [];
+    return (['docker', 'host'] as const).filter(runtime => environments.includes(runtime));
+}
+
+/** A host runtime must have been chosen explicitly; do not fall back from Docker. */
+export function resolveRuntime(runtimes: readonly Runtime[], choice: Runtime | ''): Runtime | '' {
+    if (choice) return runtimes.includes(choice) ? choice : '';
+    return runtimes.includes('docker') ? 'docker' : '';
+}
+
+/** Never run a Docker-only template directly on the host. */
+export function supportsHostTemplate(details: any): boolean {
+    return details?.environment?.type === 'host'
+        || (Array.isArray(details?.supportedEnvironments) && details.supportedEnvironments.some((env: any) => env?.type === 'host'));
+}
+
+/** Keep the selected runtime's template metadata; never borrow Docker metadata for host. */
+function serverEnvironment(type: Runtime, templateDetails: any): Record<string, any> {
+    if (type === 'docker' && !Array.isArray(templateDetails?.supportedEnvironments)) return { type };
+    const supported = Array.isArray(templateDetails?.supportedEnvironments) ? templateDetails.supportedEnvironments : [];
+    const matching = supported.find((env: any) => env.type === type);
+    if (matching) return { ...matching };
+    if (type === 'host' && templateDetails?.environment?.type === 'host') return { ...templateDetails.environment };
+    return type === 'docker' ? { type, image: 'ubuntu:22.04' } : { type };
 }
 
 /** The node the server goes on: the one picked, else the one the form was opened for. */
@@ -376,6 +398,7 @@ const RequiredMark = () => <span className="ml-0.5 text-destructive-bright" aria
 
 function Step1Environment({
     name, setName, selectedNode, setSelectedNode,
+    runtimes, selectedEnvironment, setEnvironmentChoice, runtimeStatus,
     selectedUsers, setSelectedUsers, forcedParentId, nodes, users, t
 }: any) {
     const availableUsers = users.filter((u: any) => !selectedUsers.includes(u.id));
@@ -410,13 +433,19 @@ function Step1Environment({
                             </SelectContent>
                         </Select>
                     </div>
-                    {/* servers always run in Docker: the panel's install turns the host environments
-                        off (docker.disallowHost), so there is nothing to choose */}
                     <div className="grid gap-2">
-                        <span className="text-sm font-medium leading-none">{t('servers.create.environmentLabel')}</span>
-                        <p className="flex h-10 items-center rounded-md border border-border/60 bg-background/30 px-3 text-sm text-muted-foreground">
-                            {t('servers.create.environment.docker')}
-                        </p>
+                        <Label htmlFor="server-environment">{t('servers.create.environmentLabel')}<RequiredMark /></Label>
+                        <Select value={selectedEnvironment} onValueChange={setEnvironmentChoice} disabled={!runtimes.length}>
+                            <SelectTrigger id="server-environment">
+                                <SelectValue placeholder={t('servers.create.environmentPlaceholder')} />
+                            </SelectTrigger>
+                            <SelectContent className="z-[100]">
+                                {runtimes.map((runtime: Runtime) => (
+                                    <SelectItem key={runtime} value={runtime}>{t(`servers.create.environment.${runtime}`)}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {runtimeStatus === 'error' && <p role="status" className="text-xs text-muted-foreground">{t('servers.create.environmentUnavailable')}</p>}
                     </div>
                 </div>
             )}
@@ -1078,8 +1107,26 @@ export function CreateServerStepper({ onComplete, forcedParentId, forcedNodeId, 
     const [selectedNode, setSelectedNode] = useState(forcedNodeId || '');
     // the template's own memory: lowering it below that gets a warning
     const [recommendedMemory, setRecommendedMemory] = useState<number | null>(null);
-    // servers always run in Docker (see the environment line of the first step)
-    const selectedEnvironment = 'docker';
+    const [runtimeInfo, setRuntimeInfo] = useState<{ node: string; runtimes: Runtime[]; status: 'ready' | 'error' } | null>(null);
+    const [runtimeChoice, setRuntimeChoice] = useState<{ node: string; runtime: Runtime } | null>(null);
+    const currentRuntimeInfo = runtimeInfo?.node === selectedNode ? runtimeInfo : null;
+    const runtimes = currentRuntimeInfo?.runtimes ?? [];
+    const selectedEnvironment = forcedParentId
+        ? 'docker' // Non-admin sub-server creation remains Docker-only.
+        : resolveRuntime(runtimes, runtimeChoice?.node === selectedNode ? runtimeChoice.runtime : '');
+    const setEnvironmentChoice = (runtime: Runtime) => setRuntimeChoice({ node: selectedNode, runtime });
+    useEffect(() => {
+        if (forcedParentId || !selectedNode) return;
+        let cancelled = false;
+        api.get(`/api/nodes/${selectedNode}/features`).then(features => {
+            if (cancelled) return;
+            const environments = availableRuntimes(features?.environments);
+            setRuntimeInfo({ node: selectedNode, runtimes: environments, status: environments.length ? 'ready' : 'error' });
+        }).catch(() => {
+            if (!cancelled) setRuntimeInfo({ node: selectedNode, runtimes: [], status: 'error' });
+        });
+        return () => { cancelled = true; };
+    }, [forcedParentId, selectedNode]);
     const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
 
     useEffect(() => {
@@ -1193,6 +1240,10 @@ export function CreateServerStepper({ onComplete, forcedParentId, forcedNodeId, 
                 sileo.error({ title: t('common.error'), description: t('servers.create.requiredFields') });
                 return;
             }
+            if (!selectedEnvironment) {
+                sileo.error({ title: t('common.error'), description: t('servers.create.environmentRequired') });
+                return;
+            }
             setCurrentStep(2);
         } else if (currentStep === 2) {
             if (!selectedTemplateName) {
@@ -1207,12 +1258,17 @@ export function CreateServerStepper({ onComplete, forcedParentId, forcedNodeId, 
                 sileo.info({ title: t('servers.create.templateLoadingTitle'), description: t('servers.create.templateLoadingDescription') });
                 return;
             }
+            if (selectedEnvironment === 'host' && !supportsHostTemplate(templateDetails)) {
+                sileo.error({ title: t('common.error'), description: t('servers.create.hostTemplateRequired') });
+                return;
+            }
             setCurrentStep(3);
         }
     };
 
     const handleCreate = async () => {
-        if (!templateDetails) return;
+        if (!templateDetails || !selectedEnvironment) return;
+        if (selectedEnvironment === 'host' && !supportsHostTemplate(templateDetails)) return;
         const [firstInvalid] = checkFieldErrors();
         if (firstInvalid) {
             sileo.error({ title: t('servers.create.fixFieldsTitle'), description: t('servers.create.fixFieldsDescription') });
@@ -1337,6 +1393,8 @@ export function CreateServerStepper({ onComplete, forcedParentId, forcedNodeId, 
                             <Step1Environment
                                 name={name} setName={setName}
                                 selectedNode={selectedNode} setSelectedNode={setSelectedNode}
+                                runtimes={runtimes} selectedEnvironment={selectedEnvironment}
+                                setEnvironmentChoice={setEnvironmentChoice} runtimeStatus={currentRuntimeInfo?.status}
                                 selectedUsers={selectedUsers} setSelectedUsers={setSelectedUsers}
                                 forcedParentId={forcedParentId} nodes={nodes} users={users} t={t}
                             />

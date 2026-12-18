@@ -1,15 +1,21 @@
 package servers
 
 import (
+	"errors"
 	"fmt"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	"github.com/SkyPanel/SkyPanel/v3/internal/config"
 	"github.com/SkyPanel/SkyPanel/v3/internal/servers/docker"
 	"github.com/SkyPanel/SkyPanel/v3/internal/servers/tty"
 	"github.com/SkyPanel/SkyPanel/v3/internal/utils"
 	"github.com/SkyPanel/SkyPanel/v3/pkg/skypanel"
-	"path/filepath"
-	"strings"
-	"sync"
 )
+
+// ErrDockerDisabled is returned instead of silently running container definitions on the host.
+var ErrDockerDisabled = errors.New("Docker runtime is disabled on this node (docker.enabled=false)")
 
 var envMapping = make(map[string]skypanel.EnvironmentFactory)
 
@@ -21,6 +27,9 @@ func init() {
 }
 
 func CreateEnvironment(environmentType, folder string, backupFolder string, server skypanel.Server) (*skypanel.Environment, error) {
+	if environmentType == "docker" && !config.DockerEnabled.Value() {
+		return nil, ErrDockerDisabled
+	}
 	factory := envMapping[environmentType]
 
 	if factory == nil {
@@ -58,7 +67,7 @@ func CreateEnvironment(environmentType, folder string, backupFolder string, serv
 			return nil, fmt.Errorf("invalid root directory: %s", item.RootDirectory)
 		}
 		rel, errRel := filepath.Rel(absFolder, absRoot)
-		if errRel != nil || strings.HasPrefix(rel, "..") {
+		if errRel != nil || rel == "." || strings.HasPrefix(rel, "..") {
 			return nil, fmt.Errorf("root directory %s must be within %s", item.RootDirectory, folder)
 		}
 		item.RootDirectory = absRoot
@@ -73,6 +82,9 @@ func GetSupportedEnvironments() []string {
 	deduper := make(map[string]bool)
 
 	for k := range envMapping {
+		if k == "docker" && !config.DockerEnabled.Value() {
+			continue
+		}
 		deduper[k] = true
 	}
 

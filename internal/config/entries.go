@@ -179,6 +179,9 @@ var SecurityDisableUnshare = asBool("security.disableUnshare", false)
 // that keeps mirrors on its LAN turns it off.
 var SecurityBlockPrivateDownloads = asBool("security.blockPrivateDownloads", true)
 
+// DockerEnabled opts out of Docker without converting configured Docker servers to host processes.
+var DockerEnabled = asBool("docker.enabled", true)
+
 var DockerRootPath = asString("docker.root", "")
 var DockerDisallowHost = asBool("docker.disallowHost", false)
 

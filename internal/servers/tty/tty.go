@@ -48,8 +48,9 @@ type tty struct {
 func (t *tty) ExecuteAsyncImpl(environment *skypanel.Environment, steps skypanel.ExecutionData) (err error) {
 	environment.Wait.Add(1)
 
-	pr, err := t.createCmd(environment.GetRootDirectory(), steps.Command)
+	pr, jailDir, err := t.createCmd(environment.GetRootDirectory(), steps.Command)
 	if err != nil {
+		environment.Wait.Done()
 		return err
 	}
 
@@ -107,6 +108,7 @@ func (t *tty) ExecuteAsyncImpl(environment *skypanel.Environment, steps skypanel
 
 	processTty, err := pty.Start(pr)
 	if err != nil {
+		removeJailDir(jailDir)
 		environment.Wait.Done()
 		if strings.Contains(err.Error(), "permission denied") && !config.SecurityDisableUnshare.Value() && !t.DisableUnshare {
 			environment.DisplayToConsole(true, "------------------------------------------------------------")
@@ -139,7 +141,7 @@ func (t *tty) ExecuteAsyncImpl(environment *skypanel.Environment, steps skypanel
 		_, _ = io.Copy(proxy, processTty)
 	}(environment.Wrapper)
 
-	go t.handleClose(environment, steps.Callback)
+	go t.handleClose(environment, steps.Callback, jailDir)
 	return
 }
 
@@ -182,16 +184,20 @@ func (t *tty) GetStatsImpl(environment *skypanel.Environment) (*skypanel.ServerS
 	}
 
 	pr, err := process.NewProcess(int32(mainProcess.Process.Pid))
-	if err != nil {
+	if err != nil && runtime.GOOS != "android" {
 		return nil, err
 	}
 
-	// a process that just exited leaves no memory reading: report none instead of crashing
+	// Android may deny /proc readings even though the child is still running.
+	// Keep disk and lifecycle stats available without claiming CPU or RSS readings.
 	var rss uint64
-	if memMap, err := pr.MemoryInfo(); err == nil && memMap != nil {
-		rss = memMap.RSS
+	var cpu float64
+	if err == nil && pr != nil {
+		if memMap, err := pr.MemoryInfo(); err == nil && memMap != nil {
+			rss = memMap.RSS
+		}
+		cpu, _ = pr.Percent(time.Second)
 	}
-	cpu, _ := pr.Percent(time.Second * 1)
 
 	var totalMemory uint64
 	if memInfo, err := mem.VirtualMemory(); err == nil && memInfo != nil {
@@ -366,12 +372,14 @@ func (t *tty) IsRunningImpl(*skypanel.Environment) (isRunning bool, err error) {
 	return
 }
 
-func (t *tty) handleClose(environment *skypanel.Environment, callback func(exitCode int)) {
+func (t *tty) handleClose(environment *skypanel.Environment, callback func(exitCode int), jailDir string) {
+	// Release the lifecycle waiter only after the child, callbacks and jail are cleaned up.
+	defer environment.Wait.Done()
+	defer removeJailDir(jailDir)
 	t.processLocker.RLock()
 	mainProcess := t.mainProcess
 	t.processLocker.RUnlock()
 	if mainProcess == nil {
-		environment.Wait.Done()
 		return
 	}
 
@@ -410,21 +418,9 @@ func (t *tty) handleClose(environment *skypanel.Environment, callback func(exitC
 	//nolint:staticcheck // used as a barrier
 	t.statLocker.Unlock()
 
-	// if we are using unshare AND we're in tmp, we can nuke the workspace at this point
-	if !t.DisableUnshare && strings.HasPrefix(mainProcess.Dir, os.TempDir()) {
-		err = os.RemoveAll(mainProcess.Dir)
-		if err != nil {
-			logging.Debug.Printf("Failed to delete %s: %s", mainProcess.Dir, err.Error())
-		}
-	}
-
 	t.processLocker.Lock()
 	t.mainProcess = nil
 	t.processLocker.Unlock()
-
-	// released after the exit callback, as in the Docker environment: a restart waiting here
-	// must not start the server again before the exit is handled
-	defer environment.Wait.Done()
 
 	_ = environment.StatusTracker.WriteMessage(skypanel.Transmission{
 		Message: skypanel.ServerRunning{
@@ -529,9 +525,9 @@ var cmdList = []string{
 // console and the logs; both are rejected, as is an empty command.
 var startCommandPattern = regexp.MustCompile(`^[^\x00\n\r]+$`)
 
-func (t *tty) createCmd(workDir, cmd string) (pr *exec.Cmd, err error) {
+func (t *tty) createCmd(workDir, cmd string) (pr *exec.Cmd, jailDir string, err error) {
 	if !startCommandPattern.MatchString(cmd) {
-		return nil, errors.New("the start command is empty or contains a NUL or a line break")
+		return nil, "", errors.New("the start command is empty or contains a NUL or a line break")
 	}
 
 	if t.DisableUnshare || config.SecurityDisableUnshare.Value() {
@@ -539,7 +535,7 @@ func (t *tty) createCmd(workDir, cmd string) (pr *exec.Cmd, err error) {
 		// check the executable itself as well: it is the value exec.Command receives, and
 		// it comes from the same start command.
 		if !startCommandPattern.MatchString(c) {
-			return nil, errors.New("the start command has an empty or invalid executable")
+			return nil, "", errors.New("the start command has an empty or invalid executable")
 		}
 		pr = exec.Command(c, args...)
 		pr.SysProcAttr = &syscall.SysProcAttr{Setctty: true, Setsid: true}
@@ -618,17 +614,18 @@ func (t *tty) createCmd(workDir, cmd string) (pr *exec.Cmd, err error) {
 		"rm -r /old-root",
 		safeCmd(workDirMount, cmd))
 
-	scriptDir, err := os.MkdirTemp("", "unshare-pp-")
+	jailDir, err = os.MkdirTemp("", "unshare-pp-")
 	if err != nil {
 		return
 	}
-	scriptPath := filepath.Join(scriptDir, "unshare.sh")
+	scriptPath := filepath.Join(jailDir, "unshare.sh")
 	script := "#!/bin/bash\nset -e\n" + strings.Join(unshareArgs, "\n")
 	if err = os.WriteFile(scriptPath, []byte(script), 0755); err != nil {
+		removeJailDir(jailDir)
 		return
 	}
 	pr = exec.Command("/bin/bash", scriptPath)
-	pr.Dir = scriptDir
+	pr.Dir = jailDir
 	pr.SysProcAttr = &syscall.SysProcAttr{
 		Setctty: true,
 		Setsid:  true,
@@ -654,6 +651,16 @@ func (t *tty) createCmd(workDir, cmd string) (pr *exec.Cmd, err error) {
 		},
 	}
 	return
+}
+
+// Only the workspace allocated for the jail is ours to remove.
+func removeJailDir(jailDir string) {
+	if jailDir == "" {
+		return
+	}
+	if err := os.RemoveAll(jailDir); err != nil {
+		logging.Debug.Printf("Failed to remove host runtime jail: %v", err)
+	}
 }
 
 func removeRoot(path string) string {

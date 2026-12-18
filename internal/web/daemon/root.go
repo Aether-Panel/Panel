@@ -162,7 +162,7 @@ func getFeatures(c *gin.Context) {
 
 	envs := servers.GetSupportedEnvironments()
 
-	if testDocker() {
+	if config.DockerEnabled.Value() && testDocker() {
 		features = append(features, "docker")
 	}
 
@@ -178,9 +178,11 @@ func getFeatures(c *gin.Context) {
 // hostEnvironments run server processes directly on the node instead of in a container
 var hostEnvironments = []string{"host", "tty", "standard", "bubblewrap"}
 
-// checkEnvironmentAllowed rejects environments that docker.disallowHost turns off, so the
-// setting is enforced when a server is created or redefined, not only hidden from the list
+// checkEnvironmentAllowed rejects disabled environments before a server is created or redefined.
 func checkEnvironmentAllowed(envType string) error {
+	if envType == "docker" && !config.DockerEnabled.Value() {
+		return servers.ErrDockerDisabled
+	}
 	if !config.DockerDisallowHost.Value() {
 		return nil
 	}
@@ -198,6 +200,7 @@ func testDocker() bool {
 		return false
 	}
 
+	defer d.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 
@@ -310,10 +313,11 @@ func getSystemInfo(c *gin.Context) {
 // getPublishedPorts lists the host ports published by the containers running on the node, each
 // with the container's name: the panel's own (panel, SFTP, database, Adminer) and the servers'.
 func getPublishedPorts(c *gin.Context) {
-	ports, err := docker.PublishedHostPorts(c.Request.Context())
-	if err != nil {
-		// no Docker on this node: nothing published, the panel still checks its own records
-		ports = map[uint16]string{}
+	ports := map[uint16]string{}
+	if config.DockerEnabled.Value() {
+		if published, err := docker.PublishedHostPorts(c.Request.Context()); err == nil && published != nil {
+			ports = published
+		}
 	}
 	c.JSON(http.StatusOK, gin.H{"ports": ports})
 }
