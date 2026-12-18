@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/SkyPanel/SkyPanel/v3/files"
+	"github.com/SkyPanel/SkyPanel/v3/internal/config"
 	"github.com/SkyPanel/SkyPanel/v3/internal/logging"
 	"github.com/SkyPanel/SkyPanel/v3/internal/middleware"
 	"github.com/SkyPanel/SkyPanel/v3/internal/response"
@@ -331,19 +332,7 @@ func createServer(c *gin.Context) {
 		}
 		serverID = id.String()
 	}
-	prg := servers.GetFromCache(serverID)
-
-	if prg != nil {
-		// Un servidor ya existente en el nodo (p.ej. por una transferencia previa
-		// que no limpió el destino) bloquea el re-creado con un 409. Lo eliminamos
-		// para que la operación sea idempotente y el transfer round-trip funcione.
-		if err := servers.Delete(serverID); err != nil {
-			response.HandleError(c, err, http.StatusInternalServerError)
-			return
-		}
-	}
-
-	prg = servers.CreateProgram()
+	prg := servers.CreateProgram()
 	err := json.NewDecoder(c.Request.Body).Decode(prg)
 	if err != nil {
 		logging.Error.Printf("Error decoding JSON body: %s", err)
@@ -360,6 +349,20 @@ func createServer(c *gin.Context) {
 	if err != nil {
 		response.HandleError(c, err, http.StatusBadRequest)
 		return
+	}
+
+	// Validate the selected factory and its metadata before touching any existing server.
+	if _, err := servers.CreateEnvironment(prg.Environment.Type, config.ServersFolder.Value(), config.BackupsFolder.Value(), prg.Server); response.HandleError(c, err, http.StatusBadRequest) {
+		return
+	}
+
+	// Validate the replacement first: a blocked environment must leave an existing server intact.
+	if servers.GetFromCache(serverID) != nil {
+		// Re-creation makes repeated transfers to the same destination idempotent.
+		if err := servers.Delete(serverID); err != nil {
+			response.HandleError(c, err, http.StatusInternalServerError)
+			return
+		}
 	}
 
 	if prg, err = servers.Create(prg); err != nil {

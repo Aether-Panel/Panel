@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -9,6 +10,7 @@ import (
 	"github.com/SkyPanel/SkyPanel/v3/internal/services"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCheckEnvironmentAllowed(t *testing.T) {
@@ -23,6 +25,24 @@ func TestCheckEnvironmentAllowed(t *testing.T) {
 		assert.Error(t, checkEnvironmentAllowed(env), "%q must be rejected with disallowHost", env)
 	}
 	assert.NoError(t, checkEnvironmentAllowed("docker"))
+}
+
+func TestDockerOptOutFeatures(t *testing.T) {
+	t.Setenv("SKYPANEL_DOCKER_ENABLED", "false")
+	t.Setenv("DOCKER_HOST", "tcp://127.0.0.1:1")
+	assert.ErrorContains(t, checkEnvironmentAllowed("docker"), "docker.enabled=false")
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request = httptest.NewRequest(http.MethodGet, "/daemon/features", nil)
+	getFeatures(c)
+	assert.Equal(t, http.StatusOK, w.Code)
+
+	var features Features
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &features))
+	assert.NotContains(t, features.Environments, "docker")
+	assert.NotContains(t, features.Features, "docker")
+	assert.Contains(t, features.Environments, "host")
 }
 
 // The panel's uptime poller reads an empty object, not null, from a node without servers

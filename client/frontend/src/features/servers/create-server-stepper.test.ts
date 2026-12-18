@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialTemplateValues, RESOURCE_DEFAULTS, shownTemplateVariables } from './create-server-stepper';
+import { availableRuntimes, initialTemplateValues, resolveRuntime, RESOURCE_DEFAULTS, shownTemplateVariables, supportsHostTemplate } from './create-server-stepper';
 
 // "Crear servidor" and the template editor's preview both start from these: they must keep
 // giving the wizard exactly the values it always had.
@@ -93,5 +93,30 @@ describe('shownTemplateVariables', () => {
   it('is empty when the template asks for nothing', () => {
     expect(shownTemplateVariables({})).toEqual([]);
     expect(shownTemplateVariables({ data: { memory: { value: 1 }, hidden: { internal: true } } })).toEqual([]);
+  });
+});
+
+describe('server runtime selection', () => {
+  it('keeps Docker as the default when listed by the node', () => {
+    expect(resolveRuntime(availableRuntimes(['host', 'docker']), '')).toBe('docker');
+  });
+
+  it('requires explicit Host on a host-only node and rejects a stale Docker choice', () => {
+    const runtimes = availableRuntimes(['host', 'tty', 'standard']);
+    expect(runtimes).toEqual(['host']);
+    expect(resolveRuntime(runtimes, '')).toBe('');
+    expect(resolveRuntime(runtimes, 'docker')).toBe('');
+    expect(resolveRuntime(runtimes, 'host')).toBe('host');
+  });
+
+  it('requires a template to opt in to direct host execution', () => {
+    expect(supportsHostTemplate({ environment: { type: 'docker' } })).toBe(false);
+    expect(supportsHostTemplate({ environment: { type: 'host' } })).toBe(true);
+    expect(supportsHostTemplate({ supportedEnvironments: [{ type: 'host' }] })).toBe(true);
+  });
+
+  it('does not infer a runtime when node capabilities are unavailable', () => {
+    expect(resolveRuntime(availableRuntimes(undefined), '')).toBe('');
+    expect(resolveRuntime(availableRuntimes(['docker']), 'host')).toBe('');
   });
 });

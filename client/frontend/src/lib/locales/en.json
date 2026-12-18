@@ -1388,7 +1388,12 @@
       "nodeLabel": "Node",
       "nodePlaceholder": "Select a node",
       "environmentLabel": "Environment",
+      "environmentPlaceholder": "Select an environment",
+      "environmentUnavailable": "No runtime is available from this node.",
+      "environmentRequired": "Select a supported environment.",
+      "hostTemplateRequired": "Choose a template that explicitly supports the host runtime.",
       "environment": {
+        "host": "Host (no container)",
         "docker": "Docker",
         "standard": "Standard (child)",
         "tty": "TTY"

@@ -27,6 +27,7 @@ Every key can be set with an environment variable: the prefix `SKYPANEL_`, then 
 |---|---|
 | `web.host` | `SKYPANEL_WEB_HOST` |
 | `panel.database.url` | `SKYPANEL_PANEL_DATABASE_URL` |
+| `docker.enabled` | `SKYPANEL_DOCKER_ENABLED` |
 | `docker.disallowHost` | `SKYPANEL_DOCKER_DISALLOWHOST` |
 | `panel.web.cookies.sameSite` | `SKYPANEL_PANEL_WEB_COOKIES_SAMESITE` |
 | `logRetentionDays` | `SKYPANEL_LOGRETENTIONDAYS` |
@@ -254,6 +255,7 @@ Off-site backups only work when they are enabled and endpoint, bucket, access ke
 
 | Key | Type | Default | Settings | Description |
 |---|---|---|---|---|
+| `docker.enabled` | bool | `true` | | Enables the Docker runtime. Set to `false` only for intentional host-only nodes. Docker definitions are rejected, not converted, and Docker startup tasks and probes are skipped. |
 | `docker.disallowHost` | bool | `false` | | Refuses the environments that run on the host (`host`, `tty`, `standard`, `bubblewrap`). Checked when a server is created, redefined, installed and started, and those environments are left out of `/daemon/features`. The image and compose set it to `true`. |
 | `docker.root` | string | — | | Host path of the daemon's data folder, used to build bind mounts when the daemon itself runs in a container. When empty and `SKYPANEL_PLATFORM` is set, the daemon finds its own container and reads the mount of `daemon.data.root`. |
 | `docker.serversNetwork` | string | — | | Docker network for game containers whose template names none. If the network does not exist, the panel's own network is used. Compose sets `skypanel-servers`. |

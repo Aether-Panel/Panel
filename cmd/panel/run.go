@@ -306,12 +306,15 @@ func daemon() error {
 
 	var err error
 
-	err = docker.InitContainerMountSource()
-	if err != nil {
-		return err
+	if config.DockerEnabled.Value() {
+		if err := docker.InitContainerMountSource(); err != nil {
+			return err
+		}
+		// The runtime images are downloaded and kept up to date in the background.
+		docker.PrefetchImages()
+	} else {
+		logging.Info.Print("Docker runtime disabled (docker.enabled=false)")
 	}
-	// the runtime images, downloaded and kept up to date in the background
-	docker.PrefetchImages()
 	// the node's traffic over the last day, for the dashboard
 	daemonweb.StartNetworkHistory()
 
@@ -342,8 +345,10 @@ func daemon() error {
 	logging.Debug.Printf("Daemon PATH variable: %s", os.Getenv("PATH"))
 
 	servers.LoadFromFolder()
-	// an update restarts the panel before it can remove its own container
-	go update.RemoveLeftovers()
+	if config.DockerEnabled.Value() {
+		// An update restarts the panel before it can remove its own container.
+		go update.RemoveLeftovers()
+	}
 
 	servers.InitService()
 	// each server's periodic off-site copy, made by this node

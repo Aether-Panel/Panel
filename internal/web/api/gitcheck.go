@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/SkyPanel/SkyPanel/v3/internal/config"
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/client"
 )
@@ -59,6 +60,9 @@ func resolveGitBinary() string {
 // dockerAvailable returns a connected docker client when the docker socket is
 // mounted in this container, or nil otherwise.
 func dockerAvailable() *client.Client {
+	if !config.DockerEnabled.Value() {
+		return nil
+	}
 	dockerOnce.Do(func() {
 		if _, err := os.Stat("/var/run/docker.sock"); err != nil {
 			return

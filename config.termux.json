@@ -1,0 +1,30 @@
+{
+  "logs": "logs",
+  "panel": {
+    "database": {
+      "dialect": "sqlite3",
+      "url": "file:skypanel.db"
+    },
+    "web": {
+      "files": ""
+    },
+    "registrationEnabled": false
+  },
+  "daemon": {
+    "sftp": {
+      "host": "127.0.0.1:5657"
+    },
+    "data": {
+      "root": "data"
+    }
+  },
+  "web": {
+    "host": "127.0.0.1:8080"
+  },
+  "docker": {
+    "enabled": false
+  },
+  "security": {
+    "disableUnshare": true
+  }
+}

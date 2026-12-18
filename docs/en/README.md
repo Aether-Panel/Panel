@@ -20,6 +20,7 @@ The same documentation is available in Spanish in [`docs/es`](../es/README.md), 
 |------|----------|
 | [Installation guide](./setup/01-installation.md) | Supported systems, `install.sh` options, domain and HTTPS, nodes, updates, uninstall |
 | [Troubleshooting](./setup/troubleshooting.md) | Known failures and how to fix them |
+| [Host-only setup for Termux](./setup/termux.md) | Experimental Android setup without Docker |
 | [Docker documentation](./docker/README.docker.md) | Running the panel with Docker Compose, volumes, runtime images, development setup |
 | [Docker quick reference](./docker/DOCKER-QUICKREF.md) | Everyday Docker commands for the panel |
 | [Docker socket and permissions](./docker/DOCKER-SUDO-FIX.md) | Access to the Docker socket and permission errors |
