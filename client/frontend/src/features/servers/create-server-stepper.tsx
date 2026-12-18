@@ -445,7 +445,7 @@ function Step1Environment({
                                 ))}
                             </SelectContent>
                         </Select>
-                        {runtimeStatus === 'error' && <p role="status" className="text-xs text-muted-foreground">{t('servers.create.environmentUnavailable')}</p>}
+                        {runtimeStatus === 'error' && <output className="text-xs text-muted-foreground">{t('servers.create.environmentUnavailable')}</output>}
                     </div>
                 </div>
             )}
@@ -1111,9 +1111,9 @@ export function CreateServerStepper({ onComplete, forcedParentId, forcedNodeId, 
     const [runtimeChoice, setRuntimeChoice] = useState<{ node: string; runtime: Runtime } | null>(null);
     const currentRuntimeInfo = runtimeInfo?.node === selectedNode ? runtimeInfo : null;
     const runtimes = currentRuntimeInfo?.runtimes ?? [];
-    const selectedEnvironment = forcedParentId
-        ? 'docker' // Non-admin sub-server creation remains Docker-only.
-        : resolveRuntime(runtimes, runtimeChoice?.node === selectedNode ? runtimeChoice.runtime : '');
+    const selectedRuntimeChoice = runtimeChoice?.node === selectedNode ? runtimeChoice.runtime : '';
+    // Non-admin sub-server creation remains Docker-only.
+    const selectedEnvironment = forcedParentId ? 'docker' : resolveRuntime(runtimes, selectedRuntimeChoice);
     const setEnvironmentChoice = (runtime: Runtime) => setRuntimeChoice({ node: selectedNode, runtime });
     useEffect(() => {
         if (forcedParentId || !selectedNode) return;
@@ -1234,36 +1234,41 @@ export function CreateServerStepper({ onComplete, forcedParentId, forcedNodeId, 
         };
     }, [selectedTemplateName, selectedRepo]);
 
-    const handleNext = () => {
-        if (currentStep === 1) {
-            if (!name || (!selectedNode && !forcedParentId)) {
-                sileo.error({ title: t('common.error'), description: t('servers.create.requiredFields') });
-                return;
-            }
-            if (!selectedEnvironment) {
-                sileo.error({ title: t('common.error'), description: t('servers.create.environmentRequired') });
-                return;
-            }
-            setCurrentStep(2);
-        } else if (currentStep === 2) {
-            if (!selectedTemplateName) {
-                sileo.error({ title: t('common.error'), description: t('servers.create.selectTemplate') });
-                return;
-            }
-            if (templateError) {
-                sileo.error({ title: t('common.error'), description: templateError });
-                return;
-            }
-            if (!templateDetails) {
-                sileo.info({ title: t('servers.create.templateLoadingTitle'), description: t('servers.create.templateLoadingDescription') });
-                return;
-            }
-            if (selectedEnvironment === 'host' && !supportsHostTemplate(templateDetails)) {
-                sileo.error({ title: t('common.error'), description: t('servers.create.hostTemplateRequired') });
-                return;
-            }
-            setCurrentStep(3);
+    const advanceFromBasics = () => {
+        if (!name || (!selectedNode && !forcedParentId)) {
+            sileo.error({ title: t('common.error'), description: t('servers.create.requiredFields') });
+            return;
         }
+        if (!selectedEnvironment) {
+            sileo.error({ title: t('common.error'), description: t('servers.create.environmentRequired') });
+            return;
+        }
+        setCurrentStep(2);
+    };
+
+    const advanceFromTemplate = () => {
+        if (!selectedTemplateName) {
+            sileo.error({ title: t('common.error'), description: t('servers.create.selectTemplate') });
+            return;
+        }
+        if (templateError) {
+            sileo.error({ title: t('common.error'), description: templateError });
+            return;
+        }
+        if (!templateDetails) {
+            sileo.info({ title: t('servers.create.templateLoadingTitle'), description: t('servers.create.templateLoadingDescription') });
+            return;
+        }
+        if (selectedEnvironment === 'host' && !supportsHostTemplate(templateDetails)) {
+            sileo.error({ title: t('common.error'), description: t('servers.create.hostTemplateRequired') });
+            return;
+        }
+        setCurrentStep(3);
+    };
+
+    const handleNext = () => {
+        if (currentStep === 1) advanceFromBasics();
+        else if (currentStep === 2) advanceFromTemplate();
     };
 
     const handleCreate = async () => {

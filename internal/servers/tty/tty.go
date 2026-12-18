@@ -183,20 +183,9 @@ func (t *tty) GetStatsImpl(environment *skypanel.Environment) (*skypanel.ServerS
 		return nil, errors.New("process is not running")
 	}
 
-	pr, err := process.NewProcess(int32(mainProcess.Process.Pid))
-	if err != nil && runtime.GOOS != "android" {
+	rss, cpu, err := processUsage(mainProcess.Process.Pid)
+	if err != nil {
 		return nil, err
-	}
-
-	// Android may deny /proc readings even though the child is still running.
-	// Keep disk and lifecycle stats available without claiming CPU or RSS readings.
-	var rss uint64
-	var cpu float64
-	if err == nil && pr != nil {
-		if memMap, err := pr.MemoryInfo(); err == nil && memMap != nil {
-			rss = memMap.RSS
-		}
-		cpu, _ = pr.Percent(time.Second)
 	}
 
 	var totalMemory uint64
@@ -230,6 +219,25 @@ func (t *tty) GetStatsImpl(environment *skypanel.Environment) (*skypanel.ServerS
 	t.lastStatTime = time.Now()
 
 	return stats, nil
+}
+
+func processUsage(pid int) (uint64, float64, error) {
+	pr, err := process.NewProcess(int32(pid))
+	if err != nil && runtime.GOOS != "android" {
+		return 0, 0, err
+	}
+
+	// Android may deny /proc readings even though the child is still running.
+	// Keep disk and lifecycle stats available without claiming CPU or RSS readings.
+	var rss uint64
+	var cpu float64
+	if err == nil && pr != nil {
+		if memMap, err := pr.MemoryInfo(); err == nil && memMap != nil {
+			rss = memMap.RSS
+		}
+		cpu, _ = pr.Percent(time.Second)
+	}
+	return rss, cpu, nil
 }
 
 // cpuAllowance is the CPU the server may use, in percent of one core: its "cpu" limit, or every
