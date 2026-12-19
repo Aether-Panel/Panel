@@ -674,10 +674,10 @@
   resolved "https://registry.yarnpkg.com/@hono/node-server/-/node-server-2.1.6.tgz#2d24447fbe3ac835ec2bf2fe1828a21f294799e4"
   integrity sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==
 
-"@hookform/resolvers@^7.0.9":
-  version "7.0.9"
-  resolved "https://registry.yarnpkg.com/@hookform/resolvers/-/resolvers-7.0.9.tgz#e7056f8d55641f79cee5b682c9f77f05fbcc79c0"
-  integrity sha512-Ir3c/wEDz3+bryCwavOP4i930LIAqBugJalnipVZnAR5zC2yGieRMHVLs1D5PxzJBwCmQB4WVAvNlo5HJMa2WQ==
+"@hookform/resolvers@^7.0.20":
+  version "7.0.20"
+  resolved "https://registry.yarnpkg.com/@hookform/resolvers/-/resolvers-7.0.20.tgz#de2adcbe0ac8d5b5a33a085f6962cd2279ba4b27"
+  integrity sha512-G2Kq9VE5prf/d+Djo3Y+bHboieQtGYXRM+hKveegG3y5ZaOi54zvFxoNl+qKlLM/ikjU9x+oTgg09s7ydURwCg==
   dependencies:
     "@standard-schema/utils" "^0.3.0"
 
