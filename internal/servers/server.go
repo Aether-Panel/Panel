@@ -1010,6 +1010,9 @@ var hostEnvironments = map[string]bool{"host": true, "tty": true, "standard": tr
 // It was only checked when a server was created or redefined: a definition that got onto the
 // node another way (a restored backup, an older panel) still ran outside any container.
 func (p *Server) checkEnvironmentAllowed() error {
+	if p.Environment.Type == "docker" && !config.DockerEnabled.Value() {
+		return ErrDockerDisabled
+	}
 	if config.DockerDisallowHost.Value() && hostEnvironments[p.Environment.Type] {
 		p.RunningEnvironment.DisplayToConsole(true, "This node only runs servers in Docker containers (docker.disallowHost).\n")
 		return fmt.Errorf("environment %q is disabled on this node (docker.disallowHost)", p.Environment.Type)

@@ -1388,7 +1388,12 @@
       "nodeLabel": "Nodo",
       "nodePlaceholder": "Selecciona un nodo",
       "environmentLabel": "Entorno",
+      "environmentPlaceholder": "Selecciona un entorno",
+      "environmentUnavailable": "Este nodo no ofrece un entorno disponible.",
+      "environmentRequired": "Selecciona un entorno compatible.",
+      "hostTemplateRequired": "Selecciona una plantilla compatible explícitamente con el entorno host.",
       "environment": {
+        "host": "Host (sin contenedor)",
         "docker": "Docker",
         "standard": "Estándar (hijo)",
         "tty": "TTY"

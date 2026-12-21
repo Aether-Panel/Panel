@@ -3,11 +3,13 @@ package update
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/SkyPanel/SkyPanel/v3/internal/config"
 	"github.com/SkyPanel/SkyPanel/v3/internal/logging"
 	"github.com/moby/moby/api/pkg/stdcopy"
 	"github.com/moby/moby/api/types/container"
@@ -110,6 +112,9 @@ func truncateLogTail(s string) string {
 // ephemeral alpine container that chroots into the host and runs the
 // panelUpdate script, then tracks progress in the background.
 func Trigger() (containerID string, err error) {
+	if !config.DockerEnabled.Value() {
+		return "", errors.New("container-based updates are disabled on this node (docker.enabled=false); update manually")
+	}
 	cli, err := client.New(client.FromEnv)
 	if err != nil {
 		return "", fmt.Errorf("failed to connect to docker: %v", err)
