@@ -15,7 +15,7 @@ import (
 )
 
 // ErrDockerDisabled is returned instead of silently running container definitions on the host.
-var ErrDockerDisabled = errors.New("Docker runtime is disabled on this node (docker.enabled=false)")
+var ErrDockerDisabled = errors.New("docker runtime is disabled on this node (docker.enabled=false)")
 
 var envMapping = make(map[string]skypanel.EnvironmentFactory)
 
