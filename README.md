@@ -5,7 +5,7 @@
 ### Panel de gestión de servidores de juegos de código abierto
 </div>
 
-[Documentación](./docs/es/README.md) • [Instalación](./docs/es/setup/01-installation.md) • [Funcionalidades](./docs/es/features/README.md) • [API](./docs/es/reference/11-api-reference.md) • [Solución de problemas](./docs/es/setup/troubleshooting.md) • [English docs](./docs/en/README.md) • [Discord](https://discord.gg/aetherpanel)
+[Documentación](./docs/es/README.md) • [Instalación](./docs/es/setup/01-installation.md) • [Funcionalidades](./docs/es/features/README.md) • [API](./docs/es/reference/11-api-reference.md) • [Solución de problemas](./docs/es/setup/troubleshooting.md) • [English docs](./docs/en/README.md) • [Discord](https://discord.gg/aetherpanel) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Aether-Panel/Panel)
 
 ---
 
