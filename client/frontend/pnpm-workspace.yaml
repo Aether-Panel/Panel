@@ -6,5 +6,7 @@ allowBuilds:
 
 # Security override for CVE-2026-144292 (HIGH): monaco-editor pins dompurify <3.5.0.
 # Remove this override once monaco-editor depends on dompurify >=3.5.0.
+# Security override for CVE-2026-145164 / CVE-2026-145165 (HIGH): css-select pins domutils ^3.2.2.
 overrides:
   dompurify: '>=3.5.0 <4.0.0'
+  domutils: '^4.1.0'
