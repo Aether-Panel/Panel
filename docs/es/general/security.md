@@ -253,7 +253,7 @@ Cada contenedor de un servidor de juego se endurece así:
 | Sin ganar privilegios | `no-new-privileges`: los binarios setuid dentro del contenedor no elevan privilegios. | — |
 | Límite de procesos | Procesos e hilos por contenedor, para que una fork bomb en un plugin no tumbe la máquina. El límite propio de una plantilla tiene prioridad. | `docker.pidsLimit` (`4096`; `0` lo quita) |
 | `/tmp` propio | `/tmp` y `/var/tmp` son una carpeta junto a la del servidor, que se vacía antes de arrancar cada contenedor y cuenta en su límite de disco. | — |
-| Red propia | Los servidores de juego van a la red `skypanel-servers`. Llegan a MariaDB (que está en las dos redes), pero no a la red del panel. | `docker.serversNetwork` |
+| Red propia | Los servidores de juego van a la red `skypanel-servers`. Llegan a MariaDB (que está en las dos redes). El panel también está en `skypanel-servers`, así que la app puede alcanzar sus direcciones internas; `skypanel-network` (Adminer) no es accesible. | `docker.serversNetwork` |
 | Sin descargas desde redes privadas | Las descargas de las plantillas rechazan siempre las direcciones de loopback, link-local (metadatos de la nube) y sin especificar, y por defecto también las privadas (las redes de Docker, la LAN). Algunas plantillas toman una URL de una variable que edita el propietario. Se aplica también a los archivos de las versiones de GitHub (`githubdl`), cuya dirección viene de la versión publicada. | `security.blockPrivateDownloads` (`true`) |
 
 Otros límites que protegen el nodo:

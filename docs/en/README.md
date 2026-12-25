@@ -22,8 +22,8 @@ The same documentation is available in Spanish in [`docs/es`](../es/README.md), 
 | [Troubleshooting](./setup/troubleshooting.md) | Known failures and how to fix them |
 | [Host-only setup for Termux](./setup/termux.md) | Experimental Android setup without Docker |
 | [Docker documentation](./docker/README.docker.md) | Running the panel with Docker Compose, volumes, runtime images, development setup |
-| [Docker quick reference](./docker/DOCKER-QUICKREF.md) | Everyday Docker commands for the panel |
-| [Docker socket and permissions](./docker/DOCKER-SUDO-FIX.md) | Access to the Docker socket and permission errors |
+| [Docker quick reference](./docker/README.docker.md#quick-reference) | Everyday Docker commands for the panel |
+| [Docker socket and permissions](./docker/README.docker.md#docker-socket-and-permissions) | Access to the Docker socket and permission errors |
 | [Configuration](./backend/02-configuration.md) | Every configuration key, its default and its environment variable |
 | [CLI commands](./reference/14-cli-commands.md) | Every command and flag of the binary |
 
@@ -95,6 +95,16 @@ User and administrator guides, one page per feature. Full list: [Features](./fea
 | [06. Pages](./frontend/06-pages.md) | Routing and pages |
 | [07. Detailed reference](./frontend/07-components-detailed.md) | Components, hooks and contexts in detail |
 | [08. AI in detail](./frontend/08-ai-detailed.md) | AI features in detail |
+
+## Documentation validation
+
+Commands to check the documentation before publishing (run from the repository root):
+
+- **Encoding:** `python -c "import os; bad=[os.path.join(r,f) for r,_,fs in os.walk('docs') for f in fs if f.endswith('.md') if any(x in open(os.path.join(r,f),encoding='utf-8').read() for x in ['\u00c3','\u00c2'])]; print(bad)"` (should print `[]`).
+- **Internal links:** verify that every link of the form `` `[text](path)` `` points to an existing file (ignore `http`, `mailto` and `#` anchors).
+- **es/en sync:** check that `docs/es/` and `docs/en/` have the same file names.
+
+Automated checks (links, encoding, spelling) run in CI over `docs/` (see `.github/workflows/ci.yml`).
 
 ## Legal
 

@@ -18,7 +18,7 @@ Referencia de los paquetes Go que no tienen una página de backend propia: los t
 | `internal/sftp`, JWT, claves de API | [Seguridad](./09-security.md) |
 | `internal/services` | [Servicios](./11-services.md) |
 | `internal/connections` | [Entrada de consola: RCON, Telnet, RCON-WS](./12-rcon-telnet.md) |
-| `files`, `conditions`, `pkg/skypanel`, `internal/query`, `internal/email`, `internal/extensions`, `internal/offsite`, `internal/update`, `internal/logging`, `internal/response`, `internal/utils`, `internal/sys`, `internal/groups`, `internal/systemd` | Esta página |
+| `files`, `conditions`, `pkg/skypanel`, `internal/query`, `internal/email`, `internal/extensions`, `internal/offsite`, `internal/update`, `internal/logging`, `internal/response`, `internal/utils`, `internal/sys`, `internal/groups`, `internal/systemd`, `internal/stats` | Esta página |
 
 Cosas que **no** son paquetes independientes, aunque a veces se describan así:
 
@@ -385,9 +385,11 @@ No es un paquete Go y el instalador de Docker no lo usa:
 
 `cmd/panel/runservice.go` avisa a systemd cuando existe `NOTIFY_SOCKET`.
 
----
+## `internal/stats/` — Conteo anónimo de uso
 
-## `storage/` — Carpetas de volúmenes Docker
+Una vez al día (tras 10–30 s de espera aleatoria al arrancar) envía a `stats.aetherpanel.es` un recuento anónimo: un identificador derivado de forma irreversible de `panel.sessionKey`, la versión y el número de servidores. No envía direcciones, nombres, usuarios ni ajustes. Se desactiva con `panel.stats.enabled=false`. Lo activa `stats.Run()` al arrancar el panel.
+
+---
 
 Está en la raíz del repositorio (no existe `internal/storage`). `docker-compose.yml` monta:
 

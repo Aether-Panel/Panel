@@ -1,6 +1,6 @@
 # Docker Documentation
 
-Aether Panel is deployed with Docker only. This document describes the panel image, the Docker Compose files and the base images for game servers. To install, use the [Installation Guide](../setup/01-installation.md); everyday commands are in the [Quick reference](./DOCKER-QUICKREF.md).
+Aether Panel is deployed with Docker only. This document describes the panel image, the Docker Compose files and the base images for game servers. To install, use the [Installation Guide](../setup/01-installation.md); everyday commands are in the [Quick reference](./README.docker.md#quick-reference).
 
 ## Files
 
@@ -128,7 +128,7 @@ The panel image is published as `ghcr.io/aether-panel/panel` (`amd64` and `arm64
 
 ## Commands
 
-Everyday commands are in the [Quick reference](./DOCKER-QUICKREF.md). Building for another architecture:
+Everyday commands are in the [Quick reference](./README.docker.md#quick-reference). Building for another architecture:
 
 ```bash
 docker build --platform linux/amd64 -t skypanel:latest .
@@ -153,7 +153,7 @@ With the installer, use `--port` / `--sftp-port`.
 
 ### "permission denied" on the Docker socket
 
-The host's socket belongs to `root:docker`. In `docker-compose.yml` the panel runs as root (`user: "0:0"`), which avoids the problem; `docker-compose.dev.yml` also uses `privileged: true`. See [Docker socket and permissions](./DOCKER-SUDO-FIX.md).
+The host's socket belongs to `root:docker`. In `docker-compose.yml` the panel runs as root (`user: "0:0"`), which avoids the problem; `docker-compose.dev.yml` also uses `privileged: true`. See [Docker socket and permissions](./README.docker.md#docker-socket-and-permissions).
 
 ### The panel cannot reach MySQL
 
@@ -173,3 +173,181 @@ Data lives in `./storage/` next to `docker-compose.yml`. Check that the containe
 ```bash
 docker inspect skypanel --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
 ```
+
+---
+
+## Quick reference
+
+Everyday commands. Run them from the folder holding `docker-compose.yml` (`/opt/skypanel` on an install made with the installer). Docker Compose v2 (`docker compose`) is used; `docker-compose` v1 is not supported. Details are in [Docker Documentation](./README.docker.md).
+
+## Docker Compose
+
+```bash
+# Build and start (panel, MariaDB and Adminer)
+docker compose up -d --build
+
+# Status and logs
+docker compose ps
+docker compose logs -f skypanel
+docker compose logs -f              # every service
+
+# Restart, stop and start
+docker compose restart
+docker compose stop
+docker compose start
+
+# Remove the containers (data in ./storage is kept)
+docker compose down
+
+# Rebuild the panel image
+docker compose build
+```
+
+To update an install made with the installer, use `install.sh --update` or **Settings → Updates**; see [Updating](../setup/01-installation.md#updating). `docker compose pull` only downloads MariaDB and Adminer: the panel image is built on the server.
+
+## Panel commands
+
+```bash
+# Create an administrator (prompts for the password if --password is not given)
+docker exec -it skypanel /SkyPanel/bin/SkyPanel user add --name admin --email admin@example.com --admin
+
+# Edit a user: name, email, password, administrator, remove 2FA
+docker exec -it skypanel /SkyPanel/bin/SkyPanel user edit
+
+# Version
+docker exec skypanel /SkyPanel/bin/SkyPanel version
+
+# Schema migrations (the panel already applies them on start)
+docker exec skypanel /SkyPanel/bin/SkyPanel db upgrade
+
+# Shell in the container
+docker exec -it skypanel sh
+```
+
+The installer can also create an administrator: `sudo bash install.sh --create-admin --admin-email admin@example.com`.
+
+## Images
+
+```bash
+# Panel image
+docker build -t skypanel:latest .
+docker build --platform linux/arm64 -t skypanel:latest .
+
+# Helper tools
+docker build -f Dockerfile-curseforge -t curseforge-tester .
+docker build -f Dockerfile-templatetester -t template-tester .
+docker build -f Dockerfile-formatter -t formatter .
+```
+
+## Ports
+
+| Port | Service | `docker-compose.yml` | `docker-compose.dev.yml` |
+|---|---|---|---|
+| `8080` | Web panel and API | All interfaces | All interfaces |
+| `5657` | SFTP | All interfaces | All interfaces |
+| `3307` | MariaDB (3306 inside) | `127.0.0.1` only (`DB_BIND_ADDRESS`) | — |
+| `8081` | Adminer | `127.0.0.1` only | — |
+
+## Data
+
+| Host path | Container path | Contents | File |
+|---|---|---|---|
+| `./storage/skypanel-config/` | `/etc/SkyPanel` | `config.json` if placed here | `docker-compose.yml` |
+| `./storage/skypanel-data/` | `/var/lib/SkyPanel` | Servers, backups, extensions, `config.json` | `docker-compose.yml` |
+| `./storage/skypanel-logs/` | `/var/log/SkyPanel` | Panel logs | `docker-compose.yml` |
+| `./storage/mysql-data/` | `/var/lib/mysql` | Database | `docker-compose.yml` |
+| `./dev-data/data/` | `/var/lib/SkyPanel` | Data | `docker-compose.dev.yml` |
+| `./dev-data/logs/` | `/var/log/SkyPanel` | Logs | `docker-compose.dev.yml` |
+
+## Database
+
+```bash
+# MariaDB console (root password in .env)
+docker exec -it skypanel-mysql mariadb -uroot -p
+
+# Database backup
+docker exec -e MYSQL_PWD="$(grep ^DB_ROOT_PASSWORD= .env | cut -d= -f2-)" skypanel-mysql \
+  mariadb-dump -uroot --single-transaction --databases skypanel | gzip > skypanel.sql.gz
+
+# Adminer from your computer (SSH tunnel), then http://localhost:8081
+ssh -L 8081:127.0.0.1:8081 user@server
+```
+
+## Environment variables
+
+Any configuration key can be set with `SKYPANEL_` + the key in upper case, with dots replaced by `_`. Put them in `docker-compose.override.yml`, not in `docker-compose.yml` (updates restore it). A variable always wins over what Settings saved, so only use variables for things you will not change from the panel.
+
+```bash
+SKYPANEL_TEMPLATES_URL=https://templates.aetherpanel.es/templates.json
+SKYPANEL_PANEL_SETTINGS_COMPANYNAME="My Panel"
+SKYPANEL_PANEL_SETTINGS_GEMINIAPIKEY=your-key
+SKYPANEL_PANEL_NOTIFICATIONS_DISCORDWEBHOOK=https://discord.com/api/webhooks/...
+SKYPANEL_DAEMON_MINFREEDISKMB=4096
+SKYPANEL_PANEL_BACKUPS_MAXPERSERVER=20
+```
+
+The list of keys is in [Configuration](../backend/02-configuration.md).
+
+## Docker socket and permissions
+
+The panel creates and controls the game server containers through the host's Docker socket. This document explains how it gets access and how to fix connection and permission errors.
+
+## Socket mount
+
+Both Compose files mount the host's socket into the panel container:
+
+```yaml
+# docker-compose.yml
+volumes:
+  - //var/run/docker.sock:/var/run/docker.sock
+
+# docker-compose.dev.yml
+volumes:
+  - /var/run/docker.sock:/var/run/docker.sock:z
+```
+
+The panel uses the Docker client with the standard variables (`DOCKER_HOST`, etc.); without them it connects to `unix:///var/run/docker.sock`.
+
+## Container user
+
+By default the image runs as the `SkyPanel` user (UID 1000), which has no permission on the socket (`srw-rw----`, `root:docker`). That is why:
+
+- `docker-compose.yml` runs the panel as root (`user: "0:0"`).
+- `docker-compose.dev.yml` also uses `privileged: true`.
+
+The panel being root does not make the games root: with the panel as root, installs run as root and the game as `docker.serverUser` (`988:988` by default), without the Linux capabilities it does not need, with `no-new-privileges` and with a process limit (`docker.pidsLimit`). See [Container user and isolation](../backend/04-servers.md#container-user-and-isolation).
+
+## Containers only (`docker.disallowHost`)
+
+The image and `docker-compose.yml` set `SKYPANEL_DOCKER_DISALLOWHOST=true`. With this option the node only runs servers in containers: the environments that run processes directly on the host (`host`, `tty`, `standard`, `bubblewrap`) are hidden, refused when a server is created or redefined, and do not start even if their definition arrives another way. Do not turn it off in the Docker install: the panel runs inside a container and host environments would make no sense.
+
+## Troubleshooting
+
+### "Cannot connect to the Docker daemon"
+
+1. Check that Docker runs on the host:
+   ```bash
+   sudo systemctl status docker
+   docker info
+   ```
+2. Check that the socket exists on the host and that the container sees it:
+   ```bash
+   ls -la /var/run/docker.sock
+   docker exec skypanel ls -la /var/run/docker.sock
+   ```
+
+If the daemon cannot start inside Docker (`SKYPANEL_PLATFORM=docker`), the web panel keeps running and logs "Continuing without daemon in Docker environment", but this node's servers will not be available until it is fixed and the container restarted.
+
+### "permission denied" on the socket
+
+The container is not running as root. Check that the `skypanel` service has `user: "0:0"` (also in your own `docker-compose.override.yml`) and recreate the container:
+
+```bash
+docker compose up -d --force-recreate skypanel
+```
+
+## Security
+
+- Whoever controls the Docker socket controls the host's whole Docker. Limit access to the server to trusted people.
+- MariaDB and Adminer are only published on `127.0.0.1`; game servers use their own network (`skypanel-servers`) and cannot reach the panel.
+- A socket authorisation proxy (such as `docker-socket-proxy`) has not been tested with the panel: the panel needs to create, inspect, start and remove containers, pull images, inspect networks and run commands inside containers.

@@ -137,7 +137,7 @@ La instalación Docker usa dos redes:
 | `skypanel-network` | El panel, MariaDB y Adminer. |
 | `skypanel-servers` | Los contenedores de los servidores de juego, MariaDB y el panel. |
 
-- Los servidores de juego van a `skypanel-servers` (`docker.serversNetwork`, que fija `docker-compose.yml`). Llegan a MariaDB como `mysql:3306`, pero no a la red propia del panel. El panel también está en `skypanel-servers` para llegar a los servidores de juego por dentro (mapa del mundo, lista de jugadores).
+- Los servidores de juego van a `skypanel-servers` (`docker.serversNetwork`, que fija `docker-compose.yml`). Llegan a MariaDB como `mysql:3306`. El panel también está en `skypanel-servers` para llegar a los servidores de juego por dentro (mapa del mundo, lista de jugadores), así que la app puede alcanzar sus direcciones internas; `skypanel-network` (Adminer) no es accesible.
 - Una plantilla puede indicar su propia red (`networkName`); solo los administradores pueden fijarla.
 - Si `docker.serversNetwork` está vacío, o esa red no existe, los servidores se unen a la red en la que está el contenedor del panel (detectada al arrancar), como en versiones anteriores.
 

@@ -253,7 +253,7 @@ Each game server container is hardened like this:
 | No privilege gain | `no-new-privileges`: setuid binaries inside the container do not raise privileges. | — |
 | Process cap | Processes and threads per container, so a fork bomb in a plugin cannot take the machine down. A template's own cap wins. | `docker.pidsLimit` (`4096`; `0` removes it) |
 | Own `/tmp` | `/tmp` and `/var/tmp` are a folder next to the server's, emptied before each container starts and counted in its disk limit. | — |
-| Own network | Game servers go to the `skypanel-servers` network. They reach MariaDB (which joins both networks) but not the panel's network. | `docker.serversNetwork` |
+| Own network | Game servers go to the `skypanel-servers` network. They reach MariaDB (which joins both networks). The panel is also on `skypanel-servers`, so the app can reach its internal addresses; `skypanel-network` (Adminer) is not reachable. | `docker.serversNetwork` |
 | No downloads from private networks | Template downloads refuse loopback, link-local (cloud metadata) and unspecified addresses always, and private addresses (the Docker networks, the LAN) by default. Some templates take a URL from a variable the owner edits. It also applies to GitHub release assets (`githubdl`), whose address comes from the release. | `security.blockPrivateDownloads` (`true`) |
 
 Other limits that protect the node:

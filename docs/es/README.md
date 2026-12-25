@@ -20,9 +20,10 @@ La misma documentación está disponible en inglés en [`docs/en`](../en/README.
 |--------|-----------|
 | [Guía de instalación](./setup/01-installation.md) | Sistemas compatibles, opciones de `install.sh`, dominio y HTTPS, nodos, actualizaciones, desinstalación |
 | [Solución de problemas](./setup/troubleshooting.md) | Fallos conocidos y cómo resolverlos |
+| [Configuración solo con host para Termux](./setup/termux.md) | Configuración experimental en Android sin Docker |
 | [Documentación Docker](./docker/README.docker.md) | El panel con Docker Compose, volúmenes, imágenes de ejecución, entorno de desarrollo |
-| [Referencia rápida de Docker](./docker/DOCKER-QUICKREF.md) | Comandos de Docker de uso diario para el panel |
-| [Socket de Docker y permisos](./docker/DOCKER-SUDO-FIX.md) | Acceso al socket de Docker y errores de permisos |
+| [Referencia rápida de Docker](./docker/README.docker.md#referencia-rápida-de-docker) | Comandos de Docker de uso diario para el panel |
+| [Socket de Docker y permisos](./docker/README.docker.md#socket-de-docker-y-permisos) | Acceso al socket de Docker y errores de permisos |
 | [Configuración](./backend/02-configuration.md) | Todas las claves de configuración, su valor por defecto y su variable de entorno |
 | [Comandos CLI](./reference/14-cli-commands.md) | Todos los comandos y opciones del binario |
 
@@ -94,6 +95,17 @@ Guías para usuarios y administradores, una página por funcionalidad. Lista com
 | [06. Páginas](./frontend/06-pages.md) | Rutas y páginas |
 | [07. Referencia detallada](./frontend/07-components-detailed.md) | Componentes, hooks y contextos en detalle |
 | [08. IA en detalle](./frontend/08-ai-detailed.md) | Funciones de IA en detalle |
+
+## Validación de la documentación
+
+Comandos para comprobar la documentación antes de publicarla (ejecutar desde la raíz del repositorio):
+
+- **Encoding:** `python -c "import os; bad=[os.path.join(r,f) for r,_,fs in os.walk('docs') for f in fs if f.endswith('.md') if any(x in open(os.path.join(r,f),encoding='utf-8').read() for x in ['\u00c3','\u00c2'])]; print(bad)"` (debe imprimir `[]`).
+- **Enlaces internos:** verificar que cada enlace con forma `` `[texto](ruta)` `` apunte a un archivo existente (ignorar `http`, `mailto` y anclas `#`).
+- **Mojibake:** el mismo check de encoding.
+- **Sincronización es/en:** comprobar que `docs/es/` y `docs/en/` tengan los mismos nombres de archivo.
+
+Los checks automáticos (enlaces, encoding, ortografía) se ejecutan en CI sobre `docs/` (ver `.github/workflows/ci.yml`).
 
 ## Legal
 

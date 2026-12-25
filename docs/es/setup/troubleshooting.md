@@ -259,7 +259,7 @@ docker info
 docker exec skypanel ls -la /var/run/docker.sock
 ```
 
-Más detalles en [Socket de Docker y permisos](../docker/DOCKER-SUDO-FIX.md).
+Más detalles en [Socket de Docker y permisos](../docker/README.docker.md#socket-de-docker-y-permisos).
 
 ---
 

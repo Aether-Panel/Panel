@@ -137,7 +137,7 @@ The Docker install uses two networks:
 | `skypanel-network` | The panel, MariaDB and Adminer. |
 | `skypanel-servers` | Game server containers, MariaDB and the panel. |
 
-- Game servers go to `skypanel-servers` (`docker.serversNetwork`, set by `docker-compose.yml`). They reach MariaDB as `mysql:3306`, but not the panel's own network. The panel is also on `skypanel-servers` so it can reach game servers from inside (world map, player list).
+- Game servers go to `skypanel-servers` (`docker.serversNetwork`, set by `docker-compose.yml`). They reach MariaDB as `mysql:3306`. The panel is also on `skypanel-servers` so it can reach game servers from inside (world map, player list), so the app can reach its internal addresses; `skypanel-network` (Adminer) is not reachable.
 - A template can name its own network (`networkName`); only administrators can set it.
 - If `docker.serversNetwork` is empty, or that network does not exist, servers join the network the panel's container is on (detected at start-up), as older versions did.
 

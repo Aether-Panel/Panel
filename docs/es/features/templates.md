@@ -137,6 +137,18 @@ El índice y las plantillas que lista se guardan en memoria durante 5 minutos: e
 
 Sin credenciales no se envía ninguna autenticación, lo que sirve para repositorios públicos por HTTPS. Los errores de autenticación no incluyen las credenciales: solo indican qué tipo falló (por ejemplo, `the SSH key of template repo <nombre> cannot be read`).
 
+## Plantilla genérica Docker App
+
+La comunidad incluye la plantilla **Docker App** (`docker-app`), pensada para ejecutar una aplicación propia (web, bot, API, worker o binario estático) dentro de un contenedor endurecido. A diferencia de las plantillas de lenguaje, no instala ningún runtime ni paquetes del sistema: el runtime viene en la imagen, y el comando de arranque ejecuta la aplicación.
+
+- **Imagen**: cualquier imagen con `/bin/sh` y el runtime necesario (`node:22-bookworm`, `python:3.13-bookworm`, `golang:1.24-bookworm`, `php:8.4-cli-bookworm`, `debian:13-slim` para binarios estáticos…). Si se usa un repositorio Git, la imagen también debe tener `git`.
+- **Aislamiento**: sistema de archivos raíz de solo lectura, `CapDrop: ALL`, `no-new-privileges`, `PidsLimit: 1024`, usuario no privilegiado (988:988) y red `skypanel-servers`. No hay socket de Docker, ni montajes de host añadidos por la plantilla, ni `--privileged`.
+- **Persistencia**: la carpeta del servidor se monta en `/SkyPanel`; `DATA_DIR` apunta a `/SkyPanel/<carpeta de datos>` (por defecto `/SkyPanel/data`). `/tmp` y `/var/tmp` se vacían en cada arranque.
+- **Arranque**: cada inicio se escribe `.aether/run.sh` (clonado Git opcional, instalación opcional y arranque del comando). El token de Git se borra del entorno antes de ejecutar la aplicación.
+- **Limitaciones**: no se pueden instalar paquetes en tiempo de ejecución (raíz de solo lectura y sin capacidades), no hay Docker-in-Docker ni `docker compose`, y la red compartida permite alcanzar al panel y a MariaDB.
+
+Detalles y ejemplos en el [README de la plantilla](https://github.com/fide04/aether-templates/tree/main/docker-app).
+
 ## Uso
 
 ### Desde el panel

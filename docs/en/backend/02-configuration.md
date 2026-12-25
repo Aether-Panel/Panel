@@ -1,6 +1,6 @@
 # Configuration
 
-Aether Panel reads its configuration with **Viper**. Every option is a key declared in `internal/config/entries.go` with its type and built-in default; `internal/config/config.go` finds the file and maps environment variables. This page lists **every key the code declares** (97), grouped by area.
+Aether Panel reads its configuration with **Viper**. Every option is a key declared in `internal/config/entries.go` with its type and built-in default; `internal/config/config.go` finds the file and maps environment variables. This page lists **every key the code declares** (105), grouped by area.
 
 ## Where values come from
 
@@ -196,6 +196,12 @@ See [License](../general/14-license.md).
 | `panel.experimental.versionSwitch` | bool | `false` | Yes | One-click game version change. While off, `POST /api/servers/{id}/version` answers `403`. |
 | `panel.experimental.propertiesEditor` | bool | `false` | Yes | Shows the form editor for `server.properties` in the web client (flag only, returned by `GET /api/config`). |
 | `panel.experimental.serverClone` | bool | `false` | Yes | Server cloning. While off, `POST /api/servers/{id}/clone` answers `403`. |
+
+### GitHub
+
+| Key | Type | Default | Settings | Description |
+|---|---|---|---|---|
+| `panel.github.clientId` | string | — | Yes | Client ID of a GitHub OAuth App with Device Flow, used to connect a GitHub account and install repositories into servers. No secret needed. See [Installing from GitHub](../features/github.md). |
 
 ### Server subdomains (Cloudflare DNS)
 

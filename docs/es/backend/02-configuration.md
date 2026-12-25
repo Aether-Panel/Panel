@@ -1,6 +1,6 @@
 # Configuración
 
-Aether Panel lee su configuración con **Viper**. Cada opción es una clave declarada en `internal/config/entries.go` con su tipo y su valor por defecto; `internal/config/config.go` localiza el archivo y asocia las variables de entorno. Esta página recoge **todas las claves que declara el código** (97), agrupadas por área.
+Aether Panel lee su configuración con **Viper**. Cada opción es una clave declarada en `internal/config/entries.go` con su tipo y su valor por defecto; `internal/config/config.go` localiza el archivo y asocia las variables de entorno. Esta página recoge **todas las claves que declara el código** (105), agrupadas por área.
 
 ## De dónde salen los valores
 
@@ -196,6 +196,12 @@ Ver [Licencia](../general/14-license.md).
 | `panel.experimental.propertiesEditor` | bool | `false` | Sí | Muestra en el cliente web el editor de formulario de `server.properties` (solo un indicador, lo devuelve `GET /api/config`). |
 | `panel.experimental.serverClone` | bool | `false` | Sí | Clonado de servidores. Mientras está desactivada, `POST /api/servers/{id}/clone` responde `403`. |
 
+### GitHub
+
+| Clave | Tipo | Por defecto | Configuración | Descripción |
+|---|---|---|---|---|
+| `panel.github.clientId` | string | — | Sí | ID de cliente de una OAuth App de GitHub con Device Flow, con la que los usuarios conectan su cuenta de GitHub e instalan repositorios en sus servidores. No necesita secreto. Ver [Instalar desde GitHub](../features/github.md). |
+
 ### Subdominios de servidores (DNS de Cloudflare)
 
 | Clave | Tipo | Por defecto | Configuración | Descripción |
@@ -255,6 +261,7 @@ Las copias externas solo funcionan si están activadas y están fijados endpoint
 | Clave | Tipo | Por defecto | Configuración | Descripción |
 |---|---|---|---|---|
 | `docker.disallowHost` | bool | `false` | | Rechaza los entornos que corren en el host (`host`, `tty`, `standard`, `bubblewrap`). Se comprueba al crear, redefinir, instalar y arrancar un servidor, y esos entornos no aparecen en `/daemon/features`. La imagen y el compose la ponen a `true`. |
+| `docker.enabled` | bool | `true` | | Permite usar Docker. Con `false`, Docker se excluye de las nuevas definiciones de servidor sin convertir los servidores Docker ya configurados en procesos del host (se registran y se dejan sin cambios). Útil para configuraciones solo con host, como Termux. |
 | `docker.root` | string | — | | Ruta en el host de la carpeta de datos del daemon, para construir los montajes cuando el propio daemon corre en un contenedor. Si está vacía y `SKYPANEL_PLATFORM` tiene valor, el daemon localiza su propio contenedor y lee el montaje de `daemon.data.root`. |
 | `docker.serversNetwork` | string | — | | Red Docker de los contenedores de juego cuya plantilla no indica ninguna. Si la red no existe, se usa la red del propio panel. El compose fija `skypanel-servers`. |
 | `docker.serverUser` | string | `988:988` | | `uid:gid` con el que corren los juegos cuando el panel corre como root; las instalaciones siguen como root y el usuario propio de una plantilla tiene prioridad. `0:0` mantiene los juegos como root. Un valor no numérico vuelve a `988:988`. |

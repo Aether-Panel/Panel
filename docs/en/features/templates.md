@@ -137,6 +137,18 @@ The index and the templates it lists are kept in memory for 5 minutes: during th
 
 Without credentials no authentication is sent, which works for public repositories over HTTPS. Authentication errors never include the credentials: they only say which kind failed (for example `the SSH key of template repo <name> cannot be read`).
 
+## Generic Docker App template
+
+The community includes the **Docker App** template (`docker-app`), meant to run your own application (web app, bot, API, worker or static binary) inside a hardened container. Unlike the language templates, it installs no runtime or system packages: the runtime comes from the image, and the start command runs the application.
+
+- **Image**: any image with `/bin/sh` and the required runtime (`node:22-bookworm`, `python:3.13-bookworm`, `golang:1.24-bookworm`, `php:8.4-cli-bookworm`, `debian:13-slim` for static binaries…). If you use a Git repository, the image must also have `git`.
+- **Isolation**: read-only root filesystem, `CapDrop: ALL`, `no-new-privileges`, `PidsLimit: 1024`, unprivileged user (988:988) and the `skypanel-servers` network. No Docker socket, no host bind added by the template, no `--privileged`.
+- **Persistence**: the server folder is mounted at `/SkyPanel`; `DATA_DIR` points to `/SkyPanel/<data folder>` (by default `/SkyPanel/data`). `/tmp` and `/var/tmp` are wiped on every start.
+- **Start**: every start writes `.aether/run.sh` (optional Git clone, optional install and start command). The Git token is removed from the environment before running the application.
+- **Limitations**: no packages can be installed at runtime (read-only root and no capabilities), no Docker-in-Docker or `docker compose`, and the shared network lets the app reach the panel and MariaDB.
+
+Details and examples in the [template README](https://github.com/fide04/aether-templates/tree/main/docker-app).
+
 ## Using it
 
 ### In the panel

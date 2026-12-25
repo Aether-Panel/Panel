@@ -18,7 +18,7 @@ Reference for the Go packages that do not have a backend page of their own: the 
 | `internal/sftp`, JWT, API keys | [Security](./09-security.md) |
 | `internal/services` | [Services](./11-services.md) |
 | `internal/connections` | [Console input: RCON, Telnet, RCON-WS](./12-rcon-telnet.md) |
-| `files`, `conditions`, `pkg/skypanel`, `internal/query`, `internal/email`, `internal/extensions`, `internal/offsite`, `internal/update`, `internal/logging`, `internal/response`, `internal/utils`, `internal/sys`, `internal/groups`, `internal/systemd` | This page |
+| `files`, `conditions`, `pkg/skypanel`, `internal/query`, `internal/email`, `internal/extensions`, `internal/offsite`, `internal/update`, `internal/logging`, `internal/response`, `internal/utils`, `internal/sys`, `internal/groups`, `internal/systemd`, `internal/stats` | This page |
 
 Things that are **not** separate packages, although they are sometimes described as such:
 
@@ -385,9 +385,11 @@ Not a Go package and not used by the Docker installer:
 
 `cmd/panel/runservice.go` notifies systemd when `NOTIFY_SOCKET` is set.
 
----
+## `internal/stats/` — Anonymous usage count
 
-## `storage/` — Docker volume folders
+Once a day (after a random 10–30 second wait at start) it sends `stats.aetherpanel.es` an anonymous count: an id derived one way from the panel's session key, the version and how many servers it manages. It sends no addresses, names, users or settings. Turned off with `panel.stats.enabled=false`. Started by `stats.Run()` when the panel starts.
+
+---
 
 At the repository root (there is no `internal/storage`). `docker-compose.yml` mounts:
 
