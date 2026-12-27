@@ -55,11 +55,18 @@ func GetObjectArrayOrNull(data map[string]interface{}, key string) []interface{}
 	if section == nil {
 		return nil
 	}
-	val, err := cast.ToSliceE(section)
-	if err != nil {
+	switch v := section.(type) {
+	case []interface{}:
+		return v
+	case []map[string]interface{}:
+		val := make([]interface{}, 0, len(v))
+		for _, item := range v {
+			val = append(val, item)
+		}
+		return val
+	default:
 		return nil
 	}
-	return val
 }
 
 func GetStringArrayOrNull(data map[string]interface{}, key string) []string {
