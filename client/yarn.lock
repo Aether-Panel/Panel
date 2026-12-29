@@ -842,10 +842,10 @@
   resolved "https://registry.yarnpkg.com/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.5.tgz#1785356b8cb396e58430e03865281280acb818b1"
   integrity sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg==
 
-"@isaacs/nonrecursive-glob-match@^1.1.13":
-  version "1.1.13"
-  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz#ad11b1bca9c5c8b7d7e452258bf4be15a8f50f43"
-  integrity sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==
+"@isaacs/nonrecursive-glob-match@^1.1.14":
+  version "1.1.14"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz#9e00a89a7b2e5a6c961d438708c6bee4e174cee9"
+  integrity sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==
 
 "@jridgewell/gen-mapping@^0.3.2":
   version "0.3.13"
@@ -1811,7 +1811,7 @@
   resolved "https://registry.yarnpkg.com/@radix-ui/react-context/-/react-context-1.3.2.tgz#6bd5b7a434596d9997a636bde8a356aabef33c8e"
   integrity sha512-phE60tbercHmwN6uy8iREpTCVcIRJc3eihj3NlwbVPOL4cdO0zWlgAu5Cl9trFz2lmRhXGW2ar1IPyvkNc832w==
 
-"@radix-ui/react-dialog@1.3.4", "@radix-ui/react-dialog@^1.1.23", "@radix-ui/react-dialog@^1.1.6":
+"@radix-ui/react-dialog@1.3.4":
   version "1.3.4"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-dialog/-/react-dialog-1.3.4.tgz#2dc1fde9b60f35eafc3a271b3bbdb5e6b2c62308"
   integrity sha512-Fr9dJRSQRE/gz1v3z54V0IaUMumfkAPfK/fMuhMyp7/xIuhZHWuTKZg+8km2wb69OtsjRnkCoPRai59fe9gaSQ==
@@ -1829,6 +1829,26 @@
     "@radix-ui/react-use-controllable-state" "1.3.3"
     "@radix-ui/react-use-layout-effect" "1.1.6"
     "@radix-ui/utils" "0.0.5"
+    react-remove-scroll "^2.7.2"
+
+"@radix-ui/react-dialog@^1.1.6", "@radix-ui/react-dialog@^1.3.7":
+  version "1.3.7"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-dialog/-/react-dialog-1.3.7.tgz#425aa0c11c37cd0fe48c61a5d2594a98b3c490f6"
+  integrity sha512-69wn5D37PJHKY3rL4C0MD666meZKdpTYPHwYAtLBakG9TFqJEuiq6MkJE+Itsv1bmlYy/0lfNSgTPJzLgZjTKw==
+  dependencies:
+    "@radix-ui/react-compose-refs" "1.1.7"
+    "@radix-ui/react-context" "1.3.2"
+    "@radix-ui/react-dismissable-layer" "1.3.0"
+    "@radix-ui/react-focus-guards" "1.2.3"
+    "@radix-ui/react-focus-scope" "1.4.0"
+    "@radix-ui/react-id" "1.1.8"
+    "@radix-ui/react-portal" "1.3.2"
+    "@radix-ui/react-presence" "1.1.16"
+    "@radix-ui/react-primitive" "2.2.5"
+    "@radix-ui/react-slot" "1.5.5"
+    "@radix-ui/react-use-controllable-state" "1.3.5"
+    "@radix-ui/react-use-layout-effect" "1.1.7"
+    "@radix-ui/utils" "0.0.7"
     react-remove-scroll "^2.7.2"
 
 "@radix-ui/react-direction@1.2.0":
@@ -1874,6 +1894,18 @@
     "@radix-ui/react-use-effect-event" "0.0.7"
     "@radix-ui/utils" "0.0.6"
 
+"@radix-ui/react-dismissable-layer@1.3.0":
+  version "1.3.0"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.3.0.tgz#d277a41d3586de0400a10b4c12ed80db89741a18"
+  integrity sha512-SnSL6n4hjbXiA7Vq6O71Yrk7Eux+mS3MMhugfw4ZOz5zsNJJEobmYOffLRUeVYBCL8M8QzuEnt3mUKST9n8Prw==
+  dependencies:
+    "@radix-ui/react-compose-refs" "1.1.7"
+    "@radix-ui/react-context" "1.3.2"
+    "@radix-ui/react-primitive" "2.2.5"
+    "@radix-ui/react-use-callback-ref" "1.1.8"
+    "@radix-ui/react-use-effect-event" "0.0.8"
+    "@radix-ui/utils" "0.0.7"
+
 "@radix-ui/react-dropdown-menu@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.3.1.tgz#f142e4eff6bec02958503631967e564a148a769c"
@@ -1896,6 +1928,13 @@
   version "1.2.2"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.2.tgz#a07550ed93e85f9fe17f5c90648e80bd896a4bdc"
   integrity sha512-/OofybH0EeMGXMFMOF1dElj0SRIbCJjq54MsGXSAIjDjvUWoLbdlK6bCu4CtXeNlDvOgEoyfY13FskmyQBS3mQ==
+
+"@radix-ui/react-focus-guards@1.2.3":
+  version "1.2.3"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.3.tgz#426aea58c601ad5e9f507cb09a081c2b9ff4c4f3"
+  integrity sha512-ebLnOJzQHZK90NIffwZN1qKnMIhPhfo+Rdkz+JuBUrUrOh70DOWc+QikaZP038fTvClU8ONUGypB8GVGXyb8Bw==
+  dependencies:
+    "@radix-ui/utils" "0.0.7"
 
 "@radix-ui/react-focus-scope@1.3.1":
   version "1.3.1"
@@ -1924,6 +1963,16 @@
     "@radix-ui/react-primitive" "2.2.4"
     "@radix-ui/react-use-callback-ref" "1.1.7"
 
+"@radix-ui/react-focus-scope@1.4.0":
+  version "1.4.0"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-focus-scope/-/react-focus-scope-1.4.0.tgz#377c8133163d51c06eb5da2d6a2f1eefcd1225f5"
+  integrity sha512-kWEkXX+PHK6mhQhanOU2rQybMfxQFui2kuw08ywLy6QMNyo1csgNO92Mx+5azBfH2uG1rEYmXztPUVrdDmkzsg==
+  dependencies:
+    "@radix-ui/react-compose-refs" "1.1.7"
+    "@radix-ui/react-primitive" "2.2.5"
+    "@radix-ui/react-use-callback-ref" "1.1.8"
+    "@radix-ui/utils" "0.0.7"
+
 "@radix-ui/react-id@1.1.4":
   version "1.1.4"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-id/-/react-id-1.1.4.tgz#e642714bdaf551c1bfacbe51508ed843a3a27980"
@@ -1938,12 +1987,19 @@
   dependencies:
     "@radix-ui/react-use-layout-effect" "1.1.6"
 
-"@radix-ui/react-id@1.1.7", "@radix-ui/react-id@^1.1.0":
+"@radix-ui/react-id@1.1.7":
   version "1.1.7"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-id/-/react-id-1.1.7.tgz#3bee98c89d0df59ae09bcadcf16888070fa129e7"
   integrity sha512-ICEg/x/GDpc8SP9eG2ToFr9Ah9FWP6hUUwdmFwV4Hal+ZThoC5jjfruWMt17T9RJXnRxDajoJKR+D+f/xplgkQ==
   dependencies:
     "@radix-ui/react-use-layout-effect" "1.1.6"
+
+"@radix-ui/react-id@1.1.8", "@radix-ui/react-id@^1.1.0":
+  version "1.1.8"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-id/-/react-id-1.1.8.tgz#ebacd0544542c8d3f940a4062cde823bc1b15caa"
+  integrity sha512-IXmKHCX01hFv9Bm+dwH6RDqfga9w9W16x4G30jdrxLLJxtE0vVktmXoYekBihtJiDB/vHMv43C6FeIumr+dj+A==
+  dependencies:
+    "@radix-ui/react-use-layout-effect" "1.1.7"
 
 "@radix-ui/react-label@^2.1.17":
   version "2.1.17"
@@ -2076,6 +2132,16 @@
     "@radix-ui/react-primitive" "2.2.4"
     "@radix-ui/react-use-layout-effect" "1.1.6"
 
+"@radix-ui/react-portal@1.3.2":
+  version "1.3.2"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-portal/-/react-portal-1.3.2.tgz#71cd4338f0b9921ce4820c702c90559fbcbe9484"
+  integrity sha512-hHX+jKP9hcmOihuRDuU0be7JQkEOG0vXKx/hRRN5IAxw1s2ZygZ+q3UY2O5wJzM7nOS+lLnfZzG4Uu0dzZoEiw==
+  dependencies:
+    "@radix-ui/react-compose-refs" "1.1.7"
+    "@radix-ui/react-primitive" "2.2.5"
+    "@radix-ui/react-use-layout-effect" "1.1.7"
+    "@radix-ui/utils" "0.0.7"
+
 "@radix-ui/react-presence@1.1.11":
   version "1.1.11"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-presence/-/react-presence-1.1.11.tgz#6128921738f3adceebf08e0a031705b3a9bbe345"
@@ -2104,6 +2170,14 @@
   dependencies:
     "@radix-ui/react-use-layout-effect" "1.1.6"
 
+"@radix-ui/react-presence@1.1.16":
+  version "1.1.16"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-presence/-/react-presence-1.1.16.tgz#70badf990de734acf984ba1a2503a4ac5827b1ea"
+  integrity sha512-ixGk9dpBeEeF0hYBqGG/fKKfasX8ue28lAuhDfH3wO3kI8j6aIImMu/dxDU6sZ6ab47fCOamHSV0DA9AEYHcFg==
+  dependencies:
+    "@radix-ui/react-use-layout-effect" "1.1.7"
+    "@radix-ui/utils" "0.0.7"
+
 "@radix-ui/react-primitive@2.2.0":
   version "2.2.0"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-primitive/-/react-primitive-2.2.0.tgz#b29b6139dc8c0f87f39482a7d310f07e9f2da072"
@@ -2118,12 +2192,19 @@
   dependencies:
     "@radix-ui/react-slot" "1.5.3"
 
-"@radix-ui/react-primitive@2.2.4", "@radix-ui/react-primitive@^2.0.2":
+"@radix-ui/react-primitive@2.2.4":
   version "2.2.4"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-primitive/-/react-primitive-2.2.4.tgz#ccdbcde97891d19a6b112883591748ef107d067c"
   integrity sha512-Q5UwgP/iJhukWCtm4w2X7TdpecryJe8cEybAFf3bceXZX06sLECO21ekOeZJlFsVEE5lKC3p8av8t/06nH+a8Q==
   dependencies:
     "@radix-ui/react-slot" "1.5.4"
+
+"@radix-ui/react-primitive@2.2.5", "@radix-ui/react-primitive@^2.0.2":
+  version "2.2.5"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-primitive/-/react-primitive-2.2.5.tgz#123573e5ef31a57a9a0c8fa453c3f2019d1cbded"
+  integrity sha512-Emnwmevqx6qqxHxoabkHHvTWYIP8y+miR8JcNid49jWgK9j3ZaRWNT4Dq4gvzG2r8bnavckcSei9zemyBoMvFQ==
+  dependencies:
+    "@radix-ui/react-slot" "1.5.5"
 
 "@radix-ui/react-progress@^1.2.1":
   version "1.2.1"
@@ -2229,13 +2310,21 @@
     "@radix-ui/react-compose-refs" "1.1.7"
     "@radix-ui/utils" "0.0.5"
 
-"@radix-ui/react-slot@1.5.4", "@radix-ui/react-slot@^1.2.3":
+"@radix-ui/react-slot@1.5.4":
   version "1.5.4"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-slot/-/react-slot-1.5.4.tgz#e09227f452571e55dbbdd61f27d6aa6fc7819d0a"
   integrity sha512-S6syyy1ZBPCbkySPhdIPZ+3KrtQbghub6CE8tqioQr91yp7plc14vmv3tz28JPQrVk1mMxu24ypfFQCT5u1tIg==
   dependencies:
     "@radix-ui/react-compose-refs" "1.1.7"
     "@radix-ui/utils" "0.0.6"
+
+"@radix-ui/react-slot@1.5.5", "@radix-ui/react-slot@^1.2.3":
+  version "1.5.5"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-slot/-/react-slot-1.5.5.tgz#fc8ed68f4a7d03f7b7c96ba9c0549c848f397ce6"
+  integrity sha512-WSboXQ2g6JbF1FlD3bATuRGh5Q7J0Z3jb8I3greNOLc5gb+VngdM3P2iySxOdwLByOACuPpQJd3fsa2lVmbDJQ==
+  dependencies:
+    "@radix-ui/react-compose-refs" "1.1.7"
+    "@radix-ui/utils" "0.0.7"
 
 "@radix-ui/react-switch@^1.4.6":
   version "1.4.6"
@@ -2298,6 +2387,13 @@
   dependencies:
     "@radix-ui/react-use-layout-effect" "1.1.6"
 
+"@radix-ui/react-use-callback-ref@1.1.8":
+  version "1.1.8"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.8.tgz#247e73b5d187ef5b0e04fe2a38f3ebe3aa0e6c41"
+  integrity sha512-CRLXKQ2hDjVg5EgB9NkrN8n4Rd/8/gy0ucfmfZsjwei8TzwFJbJvABofV/hb3KgO9S3qoGQuVKG6ONAoPWuOcQ==
+  dependencies:
+    "@radix-ui/react-use-layout-effect" "1.1.7"
+
 "@radix-ui/react-use-controllable-state@1.3.0":
   version "1.3.0"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.0.tgz#aa816fde85316f77a7a889dd6eac83104dbfb03a"
@@ -2325,6 +2421,15 @@
     "@radix-ui/react-use-layout-effect" "1.1.6"
     "@radix-ui/utils" "0.0.6"
 
+"@radix-ui/react-use-controllable-state@1.3.5":
+  version "1.3.5"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.5.tgz#22f5b1c0db5684695d8cee46e4dd2b2df585ebb9"
+  integrity sha512-8oDl/rFTTdVLzBsl3kNSZl1k2aJQjtaIqF9e3wCnKmFKnqsAdEO92WjbIMkPfxEAKqMbi+3sPiVLtvsghjdYOw==
+  dependencies:
+    "@radix-ui/react-use-effect-event" "0.0.8"
+    "@radix-ui/react-use-layout-effect" "1.1.7"
+    "@radix-ui/utils" "0.0.7"
+
 "@radix-ui/react-use-effect-event@0.0.5":
   version "0.0.5"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.5.tgz#7732a4ae6bc032c7f654e658203df92d3520f8d1"
@@ -2338,6 +2443,13 @@
   integrity sha512-ucPbzze8BOWZrh+N1HvqRcBpW5YfL3msKyiySJErjAhPV1AwjyxTDlK27TymXoiSDlQ/AoHGUmDwMTjo6gGQdw==
   dependencies:
     "@radix-ui/react-use-layout-effect" "1.1.6"
+
+"@radix-ui/react-use-effect-event@0.0.8":
+  version "0.0.8"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.8.tgz#fe7391568e3b57b47a7660268ef0eb22d0a30bd0"
+  integrity sha512-9+P/gvrOsm4k1OWZEwBYcUAHbV/zS1Blu64UV+ofc2ukGy2eWgrKevH0xz2aVGkCSSyfU3r0Abz9kVL/0XrFWQ==
+  dependencies:
+    "@radix-ui/react-use-layout-effect" "1.1.7"
 
 "@radix-ui/react-use-is-hydrated@0.1.3":
   version "0.1.3"
@@ -2358,6 +2470,13 @@
   version "1.1.6"
   resolved "https://registry.yarnpkg.com/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz#0753353a12fa0f9a69e5f7d2c69847fd381df7d5"
   integrity sha512-mnR6QNdzRgmbQdGUqsX87EfKC+4xYwrOJcRNAJB8P4GrNOPBovLC+0RNqYCsKY9wVy2UklIL+dnqR9g3WBEMDQ==
+
+"@radix-ui/react-use-layout-effect@1.1.7":
+  version "1.1.7"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.7.tgz#107772c8b784b8e0ede1410d6f04fba43419c676"
+  integrity sha512-YNjRZYsnDCoCS/wSe525ZxHiOsToVn514f5kwvLO/QGF4G6ZJxIC11GyjPZyEeBjwpdp5mWVZv1NU32Nh6d6cg==
+  dependencies:
+    "@radix-ui/utils" "0.0.7"
 
 "@radix-ui/react-use-rect@1.1.4":
   version "1.1.4"
@@ -2408,6 +2527,11 @@
   version "0.0.6"
   resolved "https://registry.yarnpkg.com/@radix-ui/utils/-/utils-0.0.6.tgz#5f527ce10abb55fba0f644db90307ed9d4ad6dac"
   integrity sha512-gfiIWTTtCgsc9NdT89uJy7FVFpWQrmDUkhM1sPrT4t3EXuNTUzUH7g2HoLm3VH8IMOFoBCQ6E5bM8UMtIl+vzQ==
+
+"@radix-ui/utils@0.0.7":
+  version "0.0.7"
+  resolved "https://registry.yarnpkg.com/@radix-ui/utils/-/utils-0.0.7.tgz#0a6b18b081e0fc6accb3d4a53f93e2bb993239e7"
+  integrity sha512-E3fCkgsyahfkzGT9yUm2ZnY1lniOTxWnQdFRTIF/0gjmYMc4CbhhrqSXtUd5vI0Q36SiDsinqXgVtzM7u34x7A==
 
 "@rolldown/binding-android-arm-eabi@1.2.19":
   version "1.2.19"
@@ -4219,11 +4343,11 @@ micromatch@^4.0.8:
     picomatch "^2.3.1"
 
 minimatch@^11.0.1, minimatch@^11.0.8:
-  version "11.0.28"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.28.tgz#397c2aa5f717d6be0d8b19a5e2b774178ee67845"
-  integrity sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==
+  version "11.0.30"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.30.tgz#fc3c690b9071ef321f575a4abf7f2b5e0b3e27e6"
+  integrity sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==
   dependencies:
-    "@isaacs/nonrecursive-glob-match" "^1.1.13"
+    "@isaacs/nonrecursive-glob-match" "^1.1.14"
     brace-expansion "^5.1.6"
 
 minipass@^7.1.2, minipass@^7.1.3:
