@@ -20,7 +20,7 @@ The panel core is on GitHub under the Apache 2.0 license. No enterprise versions
 
 ### Privacy by Design
 
-The panel runs on your server. We collect nothing. No usage statistics, no telemetry, no trackers. What happens on your server stays on your server.
+The panel runs on your server. There are no trackers or invasive telemetry. By default, the panel only sends an anonymous daily count (an ID derived one way, the panel version and the number of servers) to `https://stats.aetherpanel.es/v1/ping` to show the active-panel figure, with no addresses, names, users or settings, and it can be turned off with `panel.stats.enabled=false`.
 
 ### Community, Not Customers
 
@@ -33,7 +33,7 @@ Being open source (Apache 2.0), anyone can audit the code. No closed binaries, n
 
 ## Data We Collect
 
-**In your panel installation:** We collect absolutely nothing. The panel has no telemetry and no usage reporting. It does contact some external services: a few always (user avatars, and the update check when an administrator opens the panel), the rest only when you configure or use them. They are listed in [External services the panel contacts](#external-services-the-panel-contacts).
+**In your panel installation:** By default, the panel sends an anonymous daily count to `https://stats.aetherpanel.es/v1/ping` with an identifier derived one way (SHA-256 of the session key), the panel version and the total number of managed servers (no IPs, names, users or settings); you can turn it off with `panel.stats.enabled=false`. It also contacts some external services: a few always (user avatars, and the update check when an administrator opens the panel), the rest only when you configure or use them. They are listed in [External services the panel contacts](#external-services-the-panel-contacts).
 
 **In our community (Discord, GitHub, website):** If you choose to interact with us, we voluntarily collect:
 
@@ -89,8 +89,8 @@ Voting helps us know which features to prioritize. Results are public.
 **What we do NOT do (and never will):**
 
 - We do not sell or share personal data with third parties
-- We do not implement telemetry in the panel
-- We do not collect panel usage statistics
+- We do not implement invasive telemetry or trackers in the panel (the anonymous daily active-panel count is optional and is turned off with `panel.stats.enabled=false`)
+- We do not collect personal data, IPs, names or settings from your panel
 - We have no mandatory cloud services
 - We do not monetize user data
 - The main panel is 100% free and open source (Apache 2.0) — we will never put panel features behind a paywall
@@ -277,4 +277,3 @@ We are currently developing a WHMCS integration module (billing and automation p
 - Not for profit — will be sold at the lowest possible price
 
 The WHMCS module is an optional addon. You don't need to buy it to use the panel. The main panel, all its features, and the panel source code remain 100% free and open source. We will never put panel features behind a paywall.
-

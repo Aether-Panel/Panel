@@ -277,4 +277,3 @@ Actualmente, estamos desarrollando un módulo de integración con WHMCS (platafo
 - No tiene fines de lucro — se venderá al precio más bajo posible
 
 El módulo WHMCS es un complemento opcional. No necesitas comprarlo para usar el panel. El panel principal, todas sus funciones y el código fuente del panel permanecen 100% gratuitos y open source. Nunca pondremos funciones del panel tras un paywall.
-
