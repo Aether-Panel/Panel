@@ -2001,12 +2001,12 @@
   dependencies:
     "@radix-ui/react-use-layout-effect" "1.1.7"
 
-"@radix-ui/react-label@^2.1.17":
-  version "2.1.17"
-  resolved "https://registry.yarnpkg.com/@radix-ui/react-label/-/react-label-2.1.17.tgz#d265df1535cff95b935fd2866aa40445d04d4857"
-  integrity sha512-xmj7MN/drx1oUAXkfiFIvyDmGNUIN/omGobvA5oAoNqu9zO2MkISYGZOkBcqSzs/UZXXwV+/3ACRE7q7mGcmkA==
+"@radix-ui/react-label@^2.1.22":
+  version "2.1.22"
+  resolved "https://registry.yarnpkg.com/@radix-ui/react-label/-/react-label-2.1.22.tgz#a396621f4f24154c94deb81f13d66abdd1e30fde"
+  integrity sha512-yxDSNYBrVPLf6EShI1ZZ5ShGlwqjkqLKJzb0MZavwDUrxoy3/BXGNmm0T+3uMSV4Del1NG7J9BzX1b/3viWefw==
   dependencies:
-    "@radix-ui/react-primitive" "2.2.0"
+    "@radix-ui/react-primitive" "2.2.5"
 
 "@radix-ui/react-menu@2.3.1":
   version "2.3.1"
