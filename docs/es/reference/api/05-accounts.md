@@ -145,6 +145,8 @@ Claves públicas con las que se puede entrar por SFTP en lugar de con la contras
 
 Preferencias libres del usuario con sesión iniciada, como el tema. `GET /api/userSettings` responde `[{"key": "theme", "value": "dark"}]`. `PUT /api/userSettings/:key` recibe `{"value": "dark"}` (una cadena) y responde `204`.
 
+La clave `session_expiration` tiene un formato propio: `"<horas>h"` (o `"<horas>"`), con un número entero de **1 a 8760** horas, o `"never"` / `"0"` para no caducar por inactividad (equivale a 400 días). Vacío o ausente usa 1 hora. El panel guarda el valor canónico (`"24h"`, `"never"`) y responde `400 ErrInvalidSessionExpiration` si no es válido. El cambio se aplica al momento a la sesión actual del navegador cuando se llama con cookie; las sesiones de clientes OAuth2 mantienen siempre 1 hora fija. También se puede cambiar desde **Configuración de la cuenta → Caducidad de la sesión**.
+
 ## Usuarios
 
 ### `GET /api/users`

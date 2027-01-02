@@ -115,7 +115,7 @@ Grupos públicos (sin sesión): `GET /api/config`, `/api/extransfer/*` (transfer
 | `/api/settings/apikeys` | `apikeys.go` | `admin` |
 | `/api/userSettings` | `usersettings.go` | `login` |
 | `/api/activity` | `activity.go` | `users.info.search` |
-| `/api/uptime` | `uptime.go` | `admin` o `uptime.view`; por servidor `server.view` |
+| `/api/uptime` | `uptime.go` | `admin`, `uptime.view` o `login`; por servidor `server.view` |
 | `/api/databasehosts` | `databasehosts.go` | `admin` |
 | `/api/provision/products` | `products.go` | `admin` |
 | `/api/extensions` | `extensions.go` | `admin` (`/active` con `login`) |

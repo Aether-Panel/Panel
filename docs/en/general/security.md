@@ -8,7 +8,7 @@ This page is for whoever installs and runs Aether Panel. It covers how to expose
 |-------|---------------------|
 | Exposure | Listens on plain HTTP (`web.host`, `0.0.0.0:8080`). HTTPS comes from Nginx, which the installer sets up when you use a domain; the panel port is then published on `127.0.0.1` only. |
 | Sign-in | bcrypt passwords (8 to 72 bytes), optional TOTP 2FA with recovery codes, an anti-bot check, attempt limits per account. |
-| Sessions | Random tokens stored only as a SHA-256 hash, 1 hour of inactivity, HttpOnly cookie, `Secure` over HTTPS. |
+| Sessions | Random tokens stored only as a SHA-256 hash, per-account inactivity expiry (1 hour by default), HttpOnly cookie, `Secure` over HTTPS. |
 | Web requests | Cookie requests that change something must come from the panel itself; security headers on every answer; CORS never carries cookies. |
 | Permissions | 73 scopes, owners and sub-users, server rows that only hold server scopes, staff that cannot edit stronger accounts. |
 | Game servers | Docker only, unprivileged user, dropped capabilities, `no-new-privileges`, a process cap, their own network. |
@@ -37,7 +37,8 @@ The sign-in, sign-up and password reset forms go through an anti-bot check, desc
 ### Sessions
 
 - Signing in creates a random token (UUID v4). The database only keeps its SHA-256 hash.
-- A session lasts **1 hour without activity**. While the user is active it is renewed (the database expiry once more than half of it has passed, the cookie on every request), so an active user is not signed out.
+- By default a session lasts **1 hour without activity**. While the user is active it is renewed (the database expiry once more than half of it has passed, the cookie on every request), so an active user is not signed out.
+- Each user can change their inactivity expiry in **Account Settings → Session expiration**: 1 hour (default), 12 hours, 24 hours, 7 days, 30 days, a whole number of hours between 1 and 8760, or turn off **Expire inactive sessions** (`never`). Without expiry, the session is kept for up to **400 days** (the practical maximum for browser cookies) and stays signed in after closing the browser or restarting the computer. The change applies immediately to the current browser session. OAuth2 client sessions always keep a fixed 1 hour.
 - The token is sent back in the `skypanel_auth` cookie and in the JSON answer (`session`), for clients that use `Authorization: Bearer <token>`. The panel reads the header first and the cookie second.
 - Signing out deletes the session. The panel also checks the `login` permission on every request (see [Taking away the login permission](#taking-away-the-login-permission)).
 
@@ -45,7 +46,7 @@ The sign-in, sign-up and password reset forms go through an anti-bot check, desc
 
 | Cookie | What it holds | Attributes |
 |--------|---------------|------------|
-| `skypanel_auth` | The session token | `HttpOnly`, `SameSite=Lax`, path `/`, lifetime 1 hour (renewed while active). `Secure` when the request came over HTTPS (directly or with `X-Forwarded-Proto: https`) or when `panel.web.cookies.secure` is on. |
+| `skypanel_auth` | The session token | `HttpOnly`, `SameSite=Lax`, path `/`, lifetime chosen by the account (1 hour by default; `never` lasts 400 days) and renewed while active. `Secure` when the request came over HTTPS (directly or with `X-Forwarded-Proto: https`) or when `panel.web.cookies.secure` is on. |
 | `session` | Short-lived sign-in state, such as the pending 2FA step (signed with `panel.sessionKey`) | Set by `panel.web.cookies.*`: `path` (`/`), `domain` (empty), `age` (30 days), `secure` (`false`), `httpOnly` (`true`), `sameSite` (`Strict`; `Lax` and `None` also accepted). |
 
 `skypanel_auth` is not marked `Secure` on plain HTTP on purpose: browsers drop a `Secure` cookie sent over HTTP, which made sign-in impossible on `http://IP:8080`. On HTTPS it always is. The panel also stores a few preferences in the browser's local storage (language, last tab opened, dismissed notices); they hold no credentials.

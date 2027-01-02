@@ -8,7 +8,7 @@ Esta página es para quien instala y administra Aether Panel. Explica cómo expo
 |------|-------------------|
 | Exposición | Escucha en HTTP sin cifrar (`web.host`, `0.0.0.0:8080`). El HTTPS lo pone Nginx, que el instalador configura cuando se usa un dominio; entonces el puerto del panel se publica solo en `127.0.0.1`. |
 | Inicio de sesión | Contraseñas con bcrypt (de 8 a 72 bytes), 2FA TOTP opcional con códigos de recuperación, comprobación anti-bots y límite de intentos por cuenta. |
-| Sesiones | Tokens aleatorios guardados solo como hash SHA-256, 1 hora de inactividad, cookie HttpOnly, `Secure` sobre HTTPS. |
+| Sesiones | Tokens aleatorios guardados solo como hash SHA-256, caducidad por inactividad configurable por cuenta (1 hora por defecto), cookie HttpOnly, `Secure` sobre HTTPS. |
 | Peticiones web | Las peticiones con cookie que cambian algo deben venir del propio panel; cabeceras de seguridad en cada respuesta; CORS nunca lleva cookies. |
 | Permisos | 73 scopes, propietarios y subusuarios, filas de servidor que solo guardan scopes de servidor, personal que no puede editar cuentas con más poder. |
 | Servidores de juego | Solo Docker, usuario sin privilegios, capacidades eliminadas, `no-new-privileges`, límite de procesos y red propia. |
@@ -37,7 +37,8 @@ Los formularios de inicio de sesión, registro y cambio de contraseña pasan una
 ### Sesiones
 
 - Al iniciar sesión se crea un token aleatorio (UUID v4). La base de datos solo guarda su hash SHA-256.
-- Una sesión dura **1 hora sin actividad**. Mientras el usuario está activo se renueva (la caducidad en la base de datos cuando ha pasado más de la mitad, la cookie en cada petición), así que un usuario activo no pierde la sesión.
+- Por defecto una sesión dura **1 hora sin actividad**. Mientras el usuario está activo se renueva (la caducidad en la base de datos cuando ha pasado más de la mitad, la cookie en cada petición), así que un usuario activo no pierde la sesión.
+- Cada usuario puede cambiar su caducidad por inactividad en **Configuración de la cuenta → Caducidad de la sesión**: 1 hora (por defecto), 12 horas, 24 horas, 7 días, 30 días, un número entero de horas entre 1 y 8760, o desactivar **Caducar sesión por inactividad** (`never`). Sin caducidad, la sesión se conserva hasta **400 días** (el máximo práctico de las cookies de los navegadores) y sigue activa tras cerrar el navegador o reiniciar el equipo. El cambio se aplica al momento a la sesión actual del navegador. Las sesiones de clientes OAuth2 mantienen siempre 1 hora fija.
 - El token se devuelve en la cookie `skypanel_auth` y en la respuesta JSON (`session`), para los clientes que usan `Authorization: Bearer <token>`. El panel lee primero la cabecera y después la cookie.
 - Cerrar sesión borra la sesión. Además, el panel comprueba el permiso `login` en cada petición (ver [Quitar el permiso de entrar](#quitar-el-permiso-de-entrar)).
 
@@ -45,7 +46,7 @@ Los formularios de inicio de sesión, registro y cambio de contraseña pasan una
 
 | Cookie | Qué guarda | Atributos |
 |--------|------------|-----------|
-| `skypanel_auth` | El token de sesión | `HttpOnly`, `SameSite=Lax`, ruta `/`, duración 1 hora (se renueva con la actividad). `Secure` cuando la petición llegó por HTTPS (directamente o con `X-Forwarded-Proto: https`) o cuando `panel.web.cookies.secure` está activado. |
+| `skypanel_auth` | El token de sesión | `HttpOnly`, `SameSite=Lax`, ruta `/`, duración elegida por la cuenta (1 hora por defecto; `never` dura 400 días) y renovada con la actividad. `Secure` cuando la petición llegó por HTTPS (directamente o con `X-Forwarded-Proto: https`) o cuando `panel.web.cookies.secure` está activado. |
 | `session` | Estado breve del inicio de sesión, como el paso pendiente de 2FA (firmada con `panel.sessionKey`) | La configuran las claves `panel.web.cookies.*`: `path` (`/`), `domain` (vacío), `age` (30 días), `secure` (`false`), `httpOnly` (`true`), `sameSite` (`Strict`; también acepta `Lax` y `None`). |
 
 `skypanel_auth` no se marca como `Secure` en HTTP a propósito: los navegadores descartan una cookie `Secure` enviada por HTTP, y eso impedía iniciar sesión en `http://IP:8080`. Sobre HTTPS siempre lo es. El panel también guarda algunas preferencias en el almacenamiento local del navegador (idioma, última pestaña abierta, avisos cerrados); no contienen credenciales.

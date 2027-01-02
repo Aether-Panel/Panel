@@ -155,6 +155,8 @@ type Reattacher interface { ReattachImpl(env *Environment, steps ExecutionData) 
 
 Una parada o un kill pedidos nunca cuentan como caída. Cuando el panel se detiene, pide a todos los servidores que se detengan a la vez y da a cada uno hasta un minuto antes de matarlo (`docker-compose.yml` da 90 segundos al contenedor del panel).
 
+Al arrancar un servidor Minecraft (`type` `minecraft` o `minecraft-java`, o consulta `minecraft`), si el comando de la plantilla no contiene `${jvmArgs}`, `Start()` inserta `${jvmArgs}` justo antes de `-jar ` (o de `@libraries/` si usa ese formato) antes de sustituir las variables; así los argumentos de JVM guardados en `jvmArgs` se aplican en el siguiente arranque. `EditData` acepta `jvmArgs` (y `aikar`) como editables por el usuario en esos servidores aunque la plantilla los marque de otra forma.
+
 ## Bucle de servicio
 
 `servers.InitService()` lanza siete goroutines (`internal/servers/server.go`):
@@ -214,6 +216,7 @@ Cada vez que se guarda desde el panel un archivo de configuración de texto, el 
 - Solo se guardan formatos de texto (`.properties`, `.yml`, `.yaml`, `.json`, `.json5`, `.toml`, `.conf`, `.cfg`, `.ini`, `.txt`, `.xml`, `.sk`, `.js`, `.ts`, `.lua`, `.mcmeta`, `.cnf`, `.env`), archivos de hasta 1 MB y nada que parezca binario.
 - Hasta 20 versiones por archivo y 50 MB por servidor; las más antiguas se van primero.
 - Restaurar una versión guarda antes el texto actual como versión, así que la restauración se puede deshacer.
+- Borrar un archivo o una carpeta desde el panel elimina sus versiones guardadas (`ForgetFileHistory`); renombrar o mover un archivo o una carpeta las traslada a la ruta nueva (`MoveFileHistory`).
 
 Rutas: `GET /api/servers/{id}/file-history`, `GET .../file-history/{versionId}`, `POST .../file-history/{versionId}/restore`.
 

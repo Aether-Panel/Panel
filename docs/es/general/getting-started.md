@@ -99,7 +99,7 @@ Qué reciben esos usuarios: el propietario tiene el conjunto completo del propie
 
 ### Paso 3: Configuración
 
-**Recursos.** CPU (porcentaje de un núcleo: 100 es un núcleo, 200 dos), RAM (MB), disco (MB) y prioridad de disco. Empiezan con los valores de la plantilla (o 100 % de CPU, 1024 MB, 10240 MB y 500). El asistente avisa, bajo los campos, cuando:
+**Recursos.** CPU (porcentaje de un núcleo: 100 es un núcleo, 200 dos), RAM (MiB), disco (MiB) y prioridad de disco. Bajo los campos de RAM y disco se muestra su equivalente en GiB mientras se escribe. Empiezan con los valores de la plantilla (o 100 % de CPU, 1024 MiB, 10240 MiB y 500). El asistente avisa, bajo los campos, cuando:
 
 - la RAM supera la que tiene el nodo (en rojo), la que tiene libre en ese momento o queda por debajo de lo que recomienda la plantilla (en ámbar);
 - al nodo le queda poco disco o tiene menos disco libre que el límite indicado.

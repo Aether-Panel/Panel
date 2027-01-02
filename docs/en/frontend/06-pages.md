@@ -115,7 +115,7 @@ What each tab contains is described in [07](./07-components-detailed.md#server-d
 
 ### Settings tab
 
-Sections are cards with the title and description on the left and the fields on the right (stacked on phones): General, Resources (CPU, memory, disk limits; visible with `admin`, `server.admin`, `server.admin.config.view` or `server.admin.config.manage`), Ports (editing numbers needs `server.data.edit.admin`; notes need `server.data.edit`), Auto-start, Plugins (shows or hides the Plugins tab in this browser), the template's variable groups, other variables, and Metadata (read-only installation values such as `resolved*`, `forge*`, `javaVersion*`, `build*`, `git*`; administrators only). A save bar appears at the bottom only when something changed. Below the settings card come the **game version** card (experimental `versionSwitch`), the **address** card (the server's subdomain) and the **notifications** card (per-server alerts to Discord, Telegram or a webhook).
+Sections are cards with the title and description on the left and the fields on the right (stacked on phones): General, Resources (CPU, memory, disk limits; visible with `admin`, `server.admin`, `server.admin.config.view` or `server.admin.config.manage`), Ports (editing numbers needs `server.data.edit.admin`; notes need `server.data.edit`), Auto-start, Startup and JVM arguments (Minecraft Java only: command preview, JVM arguments field with Aikar preset and clear), Plugins (shows or hides the Plugins tab in this browser), the template's variable groups, other variables, and Metadata (read-only installation values such as `resolved*`, `forge*`, `javaVersion*`, `build*`, `git*`; administrators only). A save bar appears at the bottom only when something changed. Below the settings card come the **game version** card (experimental `versionSwitch`), the **address** card (the server's subdomain) and the **notifications** card (per-server alerts to Discord, Telegram or a webhook).
 
 ## Other pages
 
@@ -129,7 +129,7 @@ Sections are cards with the title and description on the left and the fields on 
 | Template editor (`/templates/editor/`) | Sections with forms, JSON (Monaco) and split views, live validation, a preview of the "Create server" form; see [Templates](../features/templates.md#template-editor) | `templates.local.edit` |
 | Database hosts | External MySQL/MariaDB hosts, connection test | `admin` |
 | Settings | Tabs: General, Discord, Mail, Off-site backups (S3), Domains (Cloudflare), API keys, Products and Extensions (these three for `admin` only), Updates | `settings.edit` |
-| Account Settings (`/profile/settings/`) | Account details, password, two-factor authentication, SSH keys, OAuth2 clients, interface language | any signed-in user |
+| Account Settings (`/profile/settings/`) | Account details, password, two-factor authentication, session expiration, SSH keys, OAuth2 clients, interface language | any signed-in user |
 | Extension page | An extension's admin page in a sandboxed iframe | `admin` |
 
 ## User guides

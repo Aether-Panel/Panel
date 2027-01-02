@@ -37,11 +37,11 @@ On `/api` and `/auth/reauth` the `Authorization` header wins over the cookie. A 
 
 ### Sessions
 
-A session is a random token the panel stores hashed (SHA-256). It lasts **1 hour** and slides: every authenticated request renews it once less than half of the hour is left, so it only ends after an hour without activity. `POST /auth/login`, `/auth/otp`, `/auth/register`, `/auth/reauth` and `/auth/sso` create one. Expired sessions are refused at once and their rows are deleted later: creating a session also deletes the expired ones, at most once an hour.
+A session is a random token the panel stores hashed (SHA-256). By default it lasts **1 hour** and slides: every authenticated request renews it once less than half of its lifetime is left, so it only ends after that long without activity. Each user can change the lifetime in **Account Settings → Session expiration** (`session_expiration`: 1 to 8760 hours, 1 hour by default, or `never` to disable inactivity expiry, effectively capped at 400 days); OAuth2 client sessions always keep 1 hour. `POST /auth/login`, `/auth/otp`, `/auth/register`, `/auth/reauth` and `/auth/sso` create one. Expired sessions are refused at once and their rows are deleted later: creating a session also deletes the expired ones, at most once an hour.
 
 The token reaches the client in two ways:
 
-- the `skypanel_auth` cookie: `Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age=3600` (refreshed on each cookie-authenticated request), and `Secure` when the request came over HTTPS (directly or with `X-Forwarded-Proto: https`) or `panel.web.cookies.secure` is on;
+- the `skypanel_auth` cookie: `Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age` equal to the account's chosen lifetime in seconds (`3600` by default; `34560000` for `never`), refreshed on each cookie-authenticated request, and `Secure` when the request came over HTTPS (directly or with `X-Forwarded-Proto: https`) or `panel.web.cookies.secure` is on;
 - the `session` field of the sign-in answer, to use as a bearer token.
 
 A second cookie, `session`, is signed by the panel and only holds the pending 2FA step (the email and the time of the password step). Its attributes come from `panel.web.cookies.*` (`path`, `domain`, `age`, `secure`, `httpOnly`, `sameSite`, default `Strict`).

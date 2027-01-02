@@ -139,6 +139,8 @@ Public keys you can sign in to SFTP with instead of your password; the SFTP user
 
 Free-form preferences of the signed-in user, such as the theme. `GET /api/userSettings` answers `[{"key": "theme", "value": "dark"}]`. `PUT /api/userSettings/:key` takes `{"value": "dark"}` (a string) and answers `204`.
 
+The `session_expiration` key has its own format: `"<hours>h"` (or `"<hours>"`), with a whole number from **1 to 8760** hours, or `"never"` / `"0"` to disable inactivity expiry (equivalent to 400 days). Empty or absent uses 1 hour. The panel stores the canonical value (`"24h"`, `"never"`) and answers `400 ErrInvalidSessionExpiration` if it is invalid. The change applies immediately to the current browser session when called with the cookie; OAuth2 client sessions always keep a fixed 1 hour. It can also be changed in **Account Settings → Session expiration**.
+
 ## Users
 
 ### `GET /api/users`

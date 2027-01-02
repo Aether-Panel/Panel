@@ -49,6 +49,8 @@ Al estar fuera de la raíz del servidor, sus usuarios no pueden verla ni modific
 
 - **20 versiones por archivo**: al guardar la vigésimo primera se borra la más antigua de ese archivo.
 - **50 MiB por servidor** en total: si el historial de todos los archivos juntos lo supera, se borran primero las versiones más antiguas de cualquier archivo hasta quedar por debajo.
+- **Borrar** un archivo o una carpeta desde el panel elimina también sus versiones guardadas (y, en una carpeta, las de todo lo que había dentro), así que no reaparecen para un archivo nuevo con el mismo nombre.
+- **Mover o renombrar** un archivo o una carpeta desde el panel traslada su historial a la ruta nueva (los archivos de una carpeta movida conservan el suyo). Si en la ruta nueva había un historial huérfano de otro archivo, se descarta.
 - Todo el historial de un servidor se elimina al eliminar el servidor.
 - Clonar un servidor no copia su historial de archivos ([Clonar servidores](./cloning.md)).
 
@@ -101,7 +103,7 @@ La carpeta del historial se crea dentro de la carpeta de servidores, `daemon.dat
 - Nunca se registran archivos de más de 1 MiB, archivos binarios ni tipos fuera de la lista.
 - 20 versiones por archivo y 50 MiB por servidor; las versiones antiguas se borran sin aviso.
 - La restauración sustituye el archivo entero; no hay fusión línea a línea.
-- Borrar o renombrar un archivo no traslada su historial; un archivo renombrado empieza un historial nuevo (el antiguo permanece hasta que el límite del servidor lo desplace o se elimine el servidor).
+- Solo los borrados y movimientos hechos desde el panel actualizan el historial: borrar elimina las versiones del archivo (y de una carpeta con su contenido) y renombrar o mover las traslada. Si un archivo se mueve por SFTP o por el juego, su historial antiguo permanece en la ruta anterior hasta que el límite del servidor lo desplace o se elimine el servidor.
 
 ## Problemas conocidos y soluciones
 

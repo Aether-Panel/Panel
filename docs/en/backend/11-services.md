@@ -67,6 +67,9 @@ Helper modules:
 |---|---|
 | `CreateForUser(user) (string, error)` | New session for a user |
 | `CreateForClient(client) (string, error)` | New session for an OAuth2 client (also records the client's owner as `UserID`) |
+| `UserSessionLength(userID) time.Duration` | Lifetime configured by the user in `session_expiration` (1 hour if unset or invalid) |
+| `ParseSessionExpiration(raw) (time.Duration, string, error)` | Validates `session_expiration` (`never`/`0`, empty, or 1 to 8760 hours) and returns its canonical value |
+| `RefreshTokenExpiration(token, lifetime) error` | Updates an existing session's expiry when the preference changes |
 | `Validate(token) (*models.Session, error)` | Finds a live session and renews it |
 | `ValidateNode(token) (*models.Node, error)` | Finds the node whose `Secret` equals the token (the local node first) |
 | `Expire(token) error` | Deletes the session; a missing one is not an error |
@@ -75,7 +78,7 @@ Helper modules:
 | `HashToken(source) (string, error)` | Package function: SHA-256, hex |
 
 - The token handed out is a UUID v4; only its SHA-256 hash is stored.
-- `SessionLength = time.Hour`. Expiry slides: `Validate` pushes it to now + 1 h once less than half (30 min) is left, so only one write per half hour of activity.
+- `SessionLength = time.Hour` is the default lifetime. The user's `session_expiration` preference (`UserSettings`, from `1h` to `8760h` or `never`) sets the lifetime of their sessions; `PersistentSessionLength = 400 * 24 * time.Hour` is used for `never`. OAuth2 client sessions (`ClientID` non-null) always keep `SessionLength`. Expiry slides: `Validate` pushes it to now + the user's lifetime once less than half is left, so only one write per half of the active lifetime.
 - `Validate` preloads `Client`, `User.Permissions`, `User.Role` and `Server`, and ignores rows with neither user nor client.
 - Expired rows are deleted by `PruneExpired(now)`, which `CreateForUser`/`CreateForClient` run after storing the new session at most once an hour (`sessionPruneEvery`, shared by every request). A failed clean-up is only logged; it never fails the sign-in.
 

@@ -350,4 +350,4 @@ La columna **Propietario** dice si está en el conjunto del propietario.
 | `users.info.edit` | Crear, editar y borrar usuarios, salvo cuentas con poderes que quien edita no tiene (ver [Editar otras cuentas](#editar-otras-cuentas)). |
 | `users.perms.view` | Ver los permisos de un usuario. |
 | `users.perms.edit` | Cambiar los permisos del panel de un usuario, con el mismo límite. |
-| `uptime.view` | Ver el historial de disponibilidad (`GET /api/uptime`). Sin `admin`, solo de los servidores de los que el usuario es miembro. |
+| `uptime.view` | `GET /api/uptime` acepta `admin`, `uptime.view` o `login`, así que cualquier usuario con sesión puede leer la disponibilidad de los servidores de los que es miembro (todos si es administrador). El rol «Usuario» por defecto lo incluye. |

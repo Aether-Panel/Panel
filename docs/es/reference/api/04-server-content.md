@@ -76,11 +76,11 @@ Escribe en el archivo el cuerpo de la petición, o el campo multipart `file` cua
 
 ### `POST /api/servers/:serverId/file/*filename?destination=nueva/ruta`
 
-Cambia el nombre de un archivo o carpeta, o lo mueve; la extensión puede cambiar. `204`. `400` si falta `destination` o queda fuera del servidor, `400 ErrFileExists` si ya existe algo en esa ruta.
+Cambia el nombre de un archivo o carpeta, o lo mueve; la extensión puede cambiar. El historial de archivos del archivo o de la carpeta se traslada a la ruta nueva. `204`. `400` si falta `destination` o queda fuera del servidor, `400 ErrFileExists` si ya existe algo en esa ruta.
 
 ### `DELETE /api/servers/:serverId/file/*filename`
 
-Elimina un archivo, o una carpeta con todo su contenido. `204`. El espacio liberado cuenta al instante, así que un servidor detenido por disco lleno puede volver a arrancar. No hay ninguna ruta que borre varias rutas a la vez: **Eliminar selección** del gestor de archivos llama a esta ruta una vez por elemento, uno tras otro, y se detiene en el primer fallo.
+Elimina un archivo, o una carpeta con todo su contenido. Las versiones guardadas en el historial de archivos del archivo (o de todo lo que había en la carpeta) se borran con él. `204`. El espacio liberado cuenta al instante, así que un servidor detenido por disco lleno puede volver a arrancar. No hay ninguna ruta que borre varias rutas a la vez: **Eliminar selección** del gestor de archivos llama a esta ruta una vez por elemento, uno tras otro, y se detiene en el primer fallo.
 
 ### `POST /api/servers/:serverId/archive/*filename`
 
@@ -94,7 +94,7 @@ Cuerpo: las rutas que se van a comprimir, por ejemplo `["world", "server.propert
 
 ### `POST /api/servers/:serverId/extract/*filename`
 
-Extrae el archivo comprimido. `?destination=` es la carpeta de destino (vacía: la carpeta del servidor); `?skipRoot` descarta la carpeta superior del archivo comprimido. `204`; `400` para rutas fuera del servidor; `409 ErrDiskLimitExceeded`.
+Extrae el archivo comprimido. `?destination=` es la carpeta de destino (vacía: la carpeta del servidor); `?skipRoot` es opcional y descarta la única carpeta superior del archivo comprimido (el gestor de archivos no lo envía: **Descomprimir** extrae tal como se empaquetó). `204`; `400` para rutas fuera del servidor; `409 ErrDiskLimitExceeded`.
 
 ### Historial de archivos
 

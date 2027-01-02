@@ -32,6 +32,10 @@ Reglas que siguen todas las operaciones:
 
 - Un archivo que no es un archivo normal (una tubería, un dispositivo, un socket) no se puede abrir desde el gestor: el daemon responde `<nombre> is not a regular file`.
 - Los listados muestran primero las carpetas y después los archivos, en orden alfabético sin distinguir mayúsculas, con `..` al principio fuera de la raíz.
+- Las carpetas no ofrecen **Descargar** (su dirección devuelve el listado, no un archivo): para descargar su contenido se comprime primero y se descarga el archivo comprimido.
+- Con `server.files.view` pero sin `server.files.edit` se puede navegar, abrir y descargar; las acciones de edición (subir, nuevo, renombrar, mover, copiar, cortar, eliminar, comprimir y descomprimir) no se muestran y el editor se abre en solo lectura.
+- **Subir** acepta varios archivos, **Nuevo → Subir carpeta** sube una carpeta con su estructura y sus carpetas vacías, y arrastrar archivos, carpetas o archivos comprimidos del ordenador a cualquier parte del gestor los sube a la carpeta actual. Una barra muestra el progreso (elemento actual, bytes enviados y totales, velocidad y tiempo restante) y permite cancelar (detiene la subida en curso y descarta las pendientes); los elementos se envían de uno en uno y se detiene en el primer fallo.
+- Para mover uno o varios elementos se arrastran sus filas a una carpeta, a `..` o a un tramo de la ruta, o se usa **Mover a…** (en el menú de la fila o **Mover** en la barra de selección): el diálogo propone la carpeta superior, ofrece **Raíz** y **Carpeta superior** a un clic, sugiere las subcarpetas y crea la carpeta de destino si falta; no acepta `..` ni mover un elemento a la carpeta en la que ya está o una carpeta dentro de sí misma.
 
 ## Escritura de descargas: `CreateIn`, `WriteFile`, `CopyFile`
 
@@ -150,25 +154,29 @@ El menú de cada archivo o carpeta tiene **Comprimir**. El diálogo pide el **No
 
 La lista de archivos tiene una columna de casillas: una por fila (salvo el enlace `..` a la carpeta superior) y otra en la cabecera que selecciona o quita todo lo de la carpeta actual (muestra un estado intermedio cuando solo hay algunos marcados). Mientras hay algo seleccionado, una barra sobre la lista indica cuántos elementos hay seleccionados y ofrece:
 
+- **Mover**: abre **Mover a…** para toda la selección.
+- **Cortar** y **Copiar**: guardan toda la selección en el portapapeles (el menú de cada fila hace lo mismo con un solo elemento).
 - **Comprimir selección**: un solo archivo comprimido con todos los elementos seleccionados, como se describe arriba.
 - **Eliminar selección**: una sola confirmación para todos y después un `DELETE /api/servers/{id}/file/{ruta}` por elemento, uno tras otro, la misma llamada que **Eliminar** en el menú de la fila. Se detiene en el primer fallo e indica cuántos se eliminaron antes («Se eliminaron 2 de 5 elementos y luego se detuvo: <motivo>»).
 - Un botón para quitar la selección.
 
-La selección se borra al abrir otra carpeta, después de **Eliminar selección** y después de comprimir dos o más elementos; las marcas de elementos que ya no están tras actualizar la lista se descartan. No se puede copiar ni cortar una selección (el portapapeles guarda un solo elemento, desde el menú de la fila) ni seleccionar un rango con Mayús + clic. No interviene ninguna ruta nueva de la API: ambas acciones usan las rutas existentes de compresión y borrado.
+El portapapeles se muestra en una barra con **Pegar** y un botón para vaciarlo. Al pegar se comprueba que no se mueva un elemento a su misma carpeta ni una carpeta dentro de sí misma (errores traducidos); las carpetas se copian recursivamente, elemento a elemento. **Cortar** y pegar mueve en el nodo con `POST /api/servers/{id}/file/{ruta}?destination=...` (creando la carpeta de destino si falta) en lugar de descargar y volver a subir; **Copiar** y pegar lee y escribe los archivos y carpetas con las rutas existentes de lectura y escritura. En ambos casos los elementos van uno tras otro y se detiene en el primer fallo indicando cuántos se movieron o pegaron antes.
+
+La selección se borra al abrir otra carpeta, después de **Eliminar selección**, de **Mover**, de **Cortar** o **Copiar** en la barra de selección y después de comprimir dos o más elementos; las marcas de elementos que ya no están tras actualizar la lista se descartan. No se puede seleccionar un rango con Mayús + clic. No interviene ninguna ruta nueva de la API: comprimir, borrar, copiar y mover usan las rutas existentes.
 
 ### `POST /api/servers/{id}/extract/{filename}`
 
 Extrae `{filename}` en la carpeta indicada en `destination` (relativa a la raíz del servidor; vacía significa la raíz):
 
 ```bash
-curl -X POST "https://panel.example.com/api/servers/abc123/extract/uploads/pack.zip?destination=uploads&skipRoot" \
+curl -X POST "https://panel.example.com/api/servers/abc123/extract/uploads/pack.zip?destination=uploads" \
   -H "Authorization: Bearer <token>"
 ```
 
 | Parámetro | Significado |
 |-----------|-------------|
 | `destination` | Carpeta de destino dentro del servidor. |
-| `skipRoot` | Presente (con cualquier valor o sin él): quita la única carpeta superior del archivo, si la tiene. El gestor de archivos siempre lo envía y extrae junto al archivo. |
+| `skipRoot` | Opcional. Presente (con cualquier valor o sin él): quita la única carpeta superior del archivo, si la tiene. El gestor de archivos no lo envía: **Descomprimir** extrae el archivo tal como se empaquetó en la carpeta actual, junto al archivo (una carpeta de nivel superior se conserva y un único archivo suelto sale como archivo). |
 
 | Respuesta | Cuándo |
 |-----------|--------|

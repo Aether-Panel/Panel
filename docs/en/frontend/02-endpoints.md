@@ -61,7 +61,7 @@ Some components call `fetch` directly instead of `api` when they need the raw re
 | `useTemplates()` | `GET /api/templates`, `GET /api/templates/:repo`, `GET /api/templates/:repo/:name`, `PUT /api/templates/0/:name`, `POST /api/templates/upload`, `DELETE /api/templates/0/:name` | `{ repos, loading, error, refresh, getTemplatesForRepo, getTemplateDetails, saveTemplate, uploadTemplates, deleteTemplate }` |
 | `useSettings()` | `GET/POST /api/settings`, `POST /api/settings/test/email`, `POST /api/settings/test/discord` | `{ settings, loading, saving, error, saveSettings, sendTestEmail, sendTestDiscord, refresh }` |
 | `useServerSettings(serverId)` | `GET/POST/PUT /api/servers/:id/data`, `GET/POST /api/servers/:id/flags`, `GET/PUT /api/servers/:id/definition`, `PUT /api/servers/:id/name/:name`, `GET /api/servers/:id/file/server.properties` | `{ settings, loading, error, saveSettings, saveDefinition, isMinecraftJava, refresh }` |
-| `useProfile()` | `PUT /api/self`, `GET/POST/PUT /api/self/otp`, `DELETE /api/self/otp/:token`, `POST /api/self/otp/recovery`, `GET/POST /api/self/oauth2`, `DELETE /api/self/oauth2/:clientId` | `{ otpEnabled, oauthClients, loading, error, updateDetails, startOtpEnroll, validateOtpEnroll, disableOtp, regenerateRecoveryCodes, createOauthClient, deleteOauthClient, refresh }` |
+| `useProfile()` | `PUT /api/self`, `GET/POST/PUT /api/self/otp`, `DELETE /api/self/otp/:token`, `POST /api/self/otp/recovery`, `GET/POST /api/self/oauth2`, `DELETE /api/self/oauth2/:clientId`, `GET /api/userSettings`, `PUT /api/userSettings/session_expiration` | `{ otpEnabled, oauthClients, sessionExpiration, loading, error, updateDetails, updateSessionExpiration, startOtpEnroll, validateOtpEnroll, disableOtp, regenerateRecoveryCodes, createOauthClient, deleteOauthClient, refresh }` |
 | `useActiveExtensions()` | `GET /api/extensions/active` | `{ extensions, ready }`; `pagesFor(extensions, 'admin' \| 'server')` picks the pages to show. |
 | `useIsMobile()` | — | `true` below 768 px. |
 
@@ -77,7 +77,7 @@ The server page (`features/servers/[id]/`) calls the API directly from each tab.
 | Console | `GET /api/servers/:id/console` (history), the WebSocket below, and `POST /api/servers/:id/console` with the command as plain-text body |
 | Crashes | `GET /api/servers/:id/crashes` |
 | History | `GET /api/servers/:id/metrics?range=1h\|24h\|7d` |
-| Files | `GET/PUT/DELETE /api/servers/:id/file/<path>`, `PUT …?folder`, `POST …?destination=<new path>` (rename/move), `POST /api/servers/:id/extract/<path>?destination=…&skipRoot`, `POST /api/servers/:id/archive/<path>` (compress), `GET/POST /api/servers/:id/file-history/<path>…` (versions and restore) |
+| Files | `GET/PUT/DELETE /api/servers/:id/file/<path>`, `PUT …?folder`, `POST …?destination=<new path>` (rename/move), `POST /api/servers/:id/extract/<path>?destination=…`, `POST /api/servers/:id/archive/<path>` (compress), `GET/POST /api/servers/:id/file-history/<path>…` (versions and restore) |
 | Backups | `GET /api/servers/:id/backup`, `POST /api/servers/:id/backup/create?name=…`, `POST /api/servers/:id/backup/restore/:backupId`, `DELETE /api/servers/:id/backup/:backupId` |
 | Plugins | `GET /api/servers/:id/plugins`, `GET /api/servers/:id/plugins/search?q=…`, `POST /api/servers/:id/plugins/:pluginId?loaders=…&game_versions=…` (filter taken from `GET /api/servers/:id/map`), `DELETE /api/servers/:id/plugins?name=…` |
 | Tasks | `GET /api/servers/:id/tasks`, `PUT/DELETE /api/servers/:id/tasks/:taskId`, `POST /api/servers/:id/tasks/:taskId/run` |

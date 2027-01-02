@@ -61,7 +61,7 @@ En la lista, el menú **⋯** de cada plantilla tiene **Duplicar** y, en las loc
 
 - En el buscador de **Duplicar**, la flecha abajo pasa a la lista e **Intro** abre el primer resultado (solo cuando se ha escrito algo).
 - Una copia conserva el nombre de su origen si está libre entre las plantillas locales; si no, pasa a `<nombre>-copy` (o `-copy-2`…) y a su nombre visible se le añade «(copia)».
-- Las plantillas base escriben los textos de sus variables (nombre visible y descripción) en el idioma de quien las crea: es lo que leerán quienes creen servidores con ella. La de Minecraft usa Paper; vanilla es cambiar el paso `paperdl` por `mojangdl`. La de Steam deja vacíos (y obligatorios) el `appid` y el ejecutable: conviene rellenarlos antes de guardar; si no, quien cree el servidor tendrá que escribirlos.
+- Las plantillas base escriben los textos de sus variables (nombre visible y descripción) en el idioma de quien las crea: es lo que leerán quienes creen servidores con ella. La de Minecraft usa Paper e incluye la variable `jvmArgs` (vacía por defecto) y `${jvmArgs}` en los argumentos de Java; vanilla es cambiar el paso `paperdl` por `mojangdl`. La de Steam deja vacíos (y obligatorios) el `appid` y el ejecutable: conviene rellenarlos antes de guardar; si no, quien cree el servidor tendrá que escribirlos.
 - Todas usan solo imágenes `ghcr.io/aether-panel/*` u oficiales, y el panel las acepta al guardarlas (la de Steam, una vez rellenados el `appid` y el ejecutable).
 
 #### La página

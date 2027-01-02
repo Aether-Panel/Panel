@@ -92,7 +92,7 @@ Las dos pestañas están en **Configuración** y solo se muestran a usuarios con
 **Productos** (**Configuración → Productos**)
 
 1. Pulsar **Añadir producto**.
-2. Rellenar **ID del producto** (lo que enviará el sistema de facturación), **Nombre visible**, **Plantilla**, **Límite de CPU** (%), **Límite de memoria** (MB), **Límite de disco** (MB) y **Nodo por defecto**.
+2. Rellenar **ID del producto** (lo que enviará el sistema de facturación), **Nombre visible**, **Plantilla**, **Límite de CPU** (%), **Límite de memoria** y **Límite de disco** (se escriben en MiB, con su equivalente en GiB debajo; el número es el mismo que la API recibe en MB) y **Nodo por defecto**.
 3. Opcionalmente, activar **Asignar puerto de un rango** e indicar **Puerto mínimo** y **Puerto máximo**.
 4. Pulsar **Guardar producto**. Eliminar un producto solo impide nuevos pedidos; los servidores existentes no se ven afectados.
 

@@ -57,7 +57,7 @@ Nodes, panel settings, API keys, templates, game versions, database hosts, exten
 | DELETE | `/api/extensions/:id` | `admin` | Uninstalls |
 | POST | `/api/extensions/:id/test` | `admin` | Sends a test event |
 | GET, HEAD | `/api/extension-files/:id/*path` | Public | Files of a switched-on extension |
-| GET | `/api/uptime` | any of `admin`, `uptime.view` | Uptime of every server you can see |
+| GET | `/api/uptime` | any of `admin`, `uptime.view`, `login` | Uptime of every server you can see |
 | GET | `/api/uptime/:serverId` | `server.view` | Uptime of one server |
 
 ## Nodes

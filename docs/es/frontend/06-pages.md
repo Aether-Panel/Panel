@@ -115,7 +115,7 @@ El contenido de cada pestaña se describe en [07](./07-components-detailed.md#de
 
 ### Pestaña Configuración
 
-Las secciones son tarjetas con el título y la descripción a la izquierda y los campos a la derecha (apilados en móviles): General, Recursos (límites de CPU, memoria y disco; visible con `admin`, `server.admin`, `server.admin.config.view` o `server.admin.config.manage`), Puertos (cambiar números requiere `server.data.edit.admin`; las notas, `server.data.edit`), Arranque automático, Plugins (muestra u oculta la pestaña Plugins en este navegador), los grupos de variables de la plantilla, otras variables y Metadatos (valores de instalación de solo lectura como `resolved*`, `forge*`, `javaVersion*`, `build*`, `git*`; solo administradores). La barra de guardado aparece abajo solo cuando hay cambios. Debajo de la tarjeta de configuración están la tarjeta de **versión del juego** (`versionSwitch` experimental), la de **dirección** (el subdominio del servidor) y la de **notificaciones** (avisos del servidor a Discord, Telegram o un webhook).
+Las secciones son tarjetas con el título y la descripción a la izquierda y los campos a la derecha (apilados en móviles): General, Recursos (límites de CPU, memoria y disco; visible con `admin`, `server.admin`, `server.admin.config.view` o `server.admin.config.manage`), Puertos (cambiar números requiere `server.data.edit.admin`; las notas, `server.data.edit`), Arranque automático, Arranque y argumentos de JVM (solo Minecraft Java: vista previa del comando, campo de argumentos con preset de Aikar y limpiar), Plugins (muestra u oculta la pestaña Plugins en este navegador), los grupos de variables de la plantilla, otras variables y Metadatos (valores de instalación de solo lectura como `resolved*`, `forge*`, `javaVersion*`, `build*`, `git*`; solo administradores). La barra de guardado aparece abajo solo cuando hay cambios. Debajo de la tarjeta de configuración están la tarjeta de **versión del juego** (`versionSwitch` experimental), la de **dirección** (el subdominio del servidor) y la de **notificaciones** (avisos del servidor a Discord, Telegram o un webhook).
 
 ## Otras páginas
 
@@ -129,7 +129,7 @@ Las secciones son tarjetas con el título y la descripción a la izquierda y los
 | Editor de plantillas (`/templates/editor/`) | Secciones con formulario, vista JSON (Monaco) y dividida, validación en vivo, vista previa del formulario «Crear servidor»; ver [Plantillas](../features/templates.md#editor-de-plantillas) | `templates.local.edit` |
 | Hosts de BD | Hosts externos MySQL/MariaDB, prueba de conexión | `admin` |
 | Configuración | Pestañas: General, Discord, Correo, Copias externas (S3), Dominios (Cloudflare), Claves API, Productos y Extensiones (estas tres solo para `admin`), Actualizaciones | `settings.edit` |
-| Configuración de la cuenta (`/profile/settings/`) | Datos de la cuenta, contraseña, verificación en dos pasos, claves SSH, clientes OAuth2, idioma de la interfaz | cualquier usuario con sesión |
+| Configuración de la cuenta (`/profile/settings/`) | Datos de la cuenta, contraseña, verificación en dos pasos, caducidad de la sesión, claves SSH, clientes OAuth2, idioma de la interfaz | cualquier usuario con sesión |
 | Página de extensión | La página de administración de una extensión en un iframe aislado | `admin` |
 
 ## Guías de usuario

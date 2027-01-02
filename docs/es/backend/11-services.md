@@ -67,6 +67,9 @@ Módulos auxiliares:
 |---|---|
 | `CreateForUser(user) (string, error)` | Nueva sesión para un usuario |
 | `CreateForClient(client) (string, error)` | Nueva sesión para un cliente OAuth2 (registra también al propietario del cliente como `UserID`) |
+| `UserSessionLength(userID) time.Duration` | Duración configurada por el usuario en `session_expiration` (1 hora si no hay valor válido) |
+| `ParseSessionExpiration(raw) (time.Duration, string, error)` | Valida `session_expiration` (`never`/`0`, vacío o de 1 a 8760 horas) y devuelve su valor canónico |
+| `RefreshTokenExpiration(token, lifetime) error` | Actualiza la caducidad de una sesión existente al cambiar la preferencia |
 | `Validate(token) (*models.Session, error)` | Busca una sesión viva y la renueva |
 | `ValidateNode(token) (*models.Node, error)` | Busca el nodo cuyo `Secret` coincide con el token (primero el nodo local) |
 | `Expire(token) error` | Borra la sesión; que no exista no es un error |
@@ -75,7 +78,7 @@ Módulos auxiliares:
 | `HashToken(source) (string, error)` | Función del paquete: SHA-256 en hexadecimal |
 
 - El token que se entrega es un UUID v4; solo se guarda su hash SHA-256.
-- `SessionLength = time.Hour`. La caducidad es deslizante: `Validate` la lleva a ahora + 1 h cuando queda menos de la mitad (30 min), así que hay como mucho una escritura por cada media hora de actividad.
+- `SessionLength = time.Hour` es la duración por defecto. La preferencia `session_expiration` del usuario (`UserSettings`, de `1h` a `8760h` o `never`) fija la duración de sus sesiones; `PersistentSessionLength = 400 * 24 * time.Hour` es la que se usa con `never`. Las sesiones de clientes OAuth2 (`ClientID` no nulo) mantienen siempre `SessionLength`. La caducidad es deslizante: `Validate` la lleva a ahora + la duración del usuario cuando queda menos de la mitad, así que hay como mucho una escritura por cada media duración de actividad.
 - `Validate` precarga `Client`, `User.Permissions`, `User.Role` y `Server`, e ignora las filas sin usuario ni cliente.
 - Las filas caducadas las borra `PruneExpired(now)`, que `CreateForUser`/`CreateForClient` ejecutan tras guardar la nueva sesión como mucho una vez por hora (`sessionPruneEvery`, compartido por todas las peticiones). Si la limpieza falla solo se registra en el log; nunca hace fallar el inicio de sesión.
 

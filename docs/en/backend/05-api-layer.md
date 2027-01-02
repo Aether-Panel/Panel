@@ -115,7 +115,7 @@ Public groups (no session): `GET /api/config`, `/api/extransfer/*` (federated tr
 | `/api/settings/apikeys` | `apikeys.go` | `admin` |
 | `/api/userSettings` | `usersettings.go` | `login` |
 | `/api/activity` | `activity.go` | `users.info.search` |
-| `/api/uptime` | `uptime.go` | `admin` or `uptime.view`; per server `server.view` |
+| `/api/uptime` | `uptime.go` | `admin`, `uptime.view` or `login`; per server `server.view` |
 | `/api/databasehosts` | `databasehosts.go` | `admin` |
 | `/api/provision/products` | `products.go` | `admin` |
 | `/api/extensions` | `extensions.go` | `admin` (`/active` with `login`) |

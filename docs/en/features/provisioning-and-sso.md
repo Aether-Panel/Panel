@@ -92,7 +92,7 @@ Both tabs are under **Settings** and are only shown to users with the `admin` pe
 **Products** (**Settings → Products**)
 
 1. Press **Add product**.
-2. Fill in **Product ID** (what the billing system will send), **Display name**, **Template**, **CPU limit** (%), **Memory limit** (MB), **Disk limit** (MB) and **Default node**.
+2. Fill in **Product ID** (what the billing system will send), **Display name**, **Template**, **CPU limit** (%), **Memory limit** and **Disk limit** (typed in MiB, with their GiB equivalent shown underneath; the number is the same one the API receives in MB) and **Default node**.
 3. Optionally enable **Assign a port from a range** and set **Min port** and **Max port**.
 4. Press **Save product**. Deleting a product only prevents new orders; existing servers are not affected.
 

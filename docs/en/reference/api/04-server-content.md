@@ -76,11 +76,11 @@ Writes the request body to the file, or the multipart field `file` when the requ
 
 ### `POST /api/servers/:serverId/file/*filename?destination=new/path`
 
-Renames or moves a file or folder; the extension can change. `204`. `400` when `destination` is missing or outside the server, `400 ErrFileExists` when something already exists there.
+Renames or moves a file or folder; the extension can change. The file or folder's file history moves to the new path. `204`. `400` when `destination` is missing or outside the server, `400 ErrFileExists` when something already exists there.
 
 ### `DELETE /api/servers/:serverId/file/*filename`
 
-Deletes a file, or a folder with everything inside. `204`. Freed space counts at once, so a server stopped for a full disk can start again. There is no route that deletes several paths at once: the file manager's **Delete selected** calls this route once per item, one after another, and stops at the first failure.
+Deletes a file, or a folder with everything inside. The stored versions in the file's file history (or those of everything inside the folder) are deleted with it. `204`. Freed space counts at once, so a server stopped for a full disk can start again. There is no route that deletes several paths at once: the file manager's **Delete selected** calls this route once per item, one after another, and stops at the first failure.
 
 ### `POST /api/servers/:serverId/archive/*filename`
 
@@ -94,7 +94,7 @@ Body: the paths to compress, e.g. `["world", "server.properties"]`. `*filename` 
 
 ### `POST /api/servers/:serverId/extract/*filename`
 
-Extracts the archive. `?destination=` is the folder to extract into (empty: the server folder); `?skipRoot` drops the archive's top folder. `204`; `400` for paths outside the server; `409 ErrDiskLimitExceeded`.
+Extracts the archive. `?destination=` is the folder to extract into (empty: the server folder); `?skipRoot` is optional and drops the archive's single top folder (the file manager does not send it: **Unarchive** extracts as packed). `204`; `400` for paths outside the server; `409 ErrDiskLimitExceeded`.
 
 ### File history
 

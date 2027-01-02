@@ -350,4 +350,4 @@ The **Owner** column says whether it is in the owner set.
 | `users.info.edit` | Creating, editing and deleting users, except accounts with powers the editor lacks (see [Editing other accounts](#editing-other-accounts)). |
 | `users.perms.view` | Seeing a user's permissions. |
 | `users.perms.edit` | Changing a user's panel permissions, within the same limit. |
-| `uptime.view` | Seeing the uptime history (`GET /api/uptime`). Without `admin`, only of the servers the user is a member of. |
+| `uptime.view` | `GET /api/uptime` accepts `admin`, `uptime.view` or `login`, so any signed-in user can read the uptime of the servers they are a member of (all servers for an administrator). The default "Usuario" role includes it. |

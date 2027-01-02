@@ -37,7 +37,7 @@ Las pestañas dependen de los permisos que se tengan en ese servidor (las reglas
 |---------|-----------------|------|
 | **Consola** | Salida en directo, comandos (con `server.console.send`), iniciar / reiniciar / detener / forzar. Se puede ampliar sobre la página; una caída muestra un aviso y un informe. | [Informes de caída](../features/crash-reports.md), [Asistente de IA](../features/ai-assistant.md) |
 | **Resumen** | Dirección, versión, jugadores y gráficas de CPU, memoria y red. | [Resumen y estadísticas](../features/server-statistics.md), [Versión del juego](../features/game-versions.md) |
-| **Archivos** | Navegar, editar, subir, comprimir y extraer archivos; seleccionar varios elementos para comprimirlos o eliminarlos a la vez; historial de archivos. | [Historial de archivos](../features/file-history.md) |
+| **Archivos** | Navegar, editar, subir (también arrastrando archivos, carpetas o comprimidos), descargar, mover, copiar, cortar, comprimir y extraer archivos; seleccionar varios elementos para moverlos, comprimirlos o eliminarlos a la vez; historial de archivos. | [Archivos y compresión](./19-files-compression.md), [Historial de archivos](../features/file-history.md) |
 | **Configuración** | Nombre, variables que la plantilla abre al usuario, inicio y reinicio automático, notas de puertos y puerto principal, notificaciones, subdominio. | [Configuración del servidor](../features/server-settings.md), [Notificaciones](../features/server-notifications.md), [Subdominios](../features/subdomains.md) |
 | **Propiedades** (beta) | Editor de `server.properties` para Minecraft: Java Edition. | [Propiedades del servidor](../features/server-properties.md) |
 | **Usuarios** | El propietario y los subusuarios, con sus permisos. | [Referencia de scopes](./scopes-reference.md#propietario-y-subusuarios) |
@@ -93,4 +93,4 @@ Después, en la pestaña **Base de datos** de un servidor, quien tiene `server.d
 
 ## Configuración de la cuenta
 
-La página propia de cada usuario: datos de la cuenta (nombre de usuario, correo), contraseña, autenticación de dos pasos, claves SSH para SFTP, clientes OAuth2 (con `self.clients`) y preferencias (idioma: inglés o español). Ver [Seguridad](./security.md#inicio-de-sesión-y-sesiones).
+La página propia de cada usuario: datos de la cuenta (nombre de usuario, correo), contraseña, autenticación de dos pasos, caducidad de la sesión (1 hora por defecto, otros plazos o sin caducidad por inactividad), claves SSH para SFTP, clientes OAuth2 (con `self.clients`) y preferencias (idioma: inglés o español). Ver [Seguridad](./security.md#inicio-de-sesión-y-sesiones).

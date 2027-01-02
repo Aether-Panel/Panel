@@ -69,7 +69,7 @@ A request is valid for **10 minutes**, can be answered **once**, and only by **y
 ### Where the changes are recorded
 
 - **Activity log.** Every change the assistant made is recorded in the server's [activity log](./activity-and-access-log.md) under your name, with the path (or `source → destination`), for example *used the assistant to edit the file `server.properties`*. They are in the **Files** filter. Reads are not recorded.
-- **File history.** Edits and overwrites keep the previous text in the file's [version history](./file-history.md) under the usual rules (configuration and text files up to 1 MiB). New files, copies, moves and deletions have no version to go back to.
+- **File history.** Edits and overwrites keep the previous text in the file's [version history](./file-history.md) under the usual rules (configuration and text files up to 1 MiB). New files and copies start with no history; moving or renaming carries the file's history (or a folder's with everything inside it) and deleting removes its versions.
 - Deletions cannot be undone from the panel: ask the assistant to copy the file or folder first, or take a [backup](./backups.md).
 
 ## Using it

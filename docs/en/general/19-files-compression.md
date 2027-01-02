@@ -32,6 +32,10 @@ Rules every operation follows:
 
 - A file that is not a regular file (a pipe, a device, a socket) cannot be opened from the file manager: the daemon answers `<name> is not a regular file`.
 - Listings put folders first, then files, alphabetically without case, with `..` first outside the root.
+- Folders do not offer **Download** (their address returns the listing, not a file): to download their contents, compress them first and download the archive.
+- With `server.files.view` but no `server.files.edit` you can browse, open and download; edit actions (upload, new, rename, move, copy, cut, delete, compress and unarchive) are not shown and the editor opens read only.
+- **Upload** takes several files, **New → Upload folder** uploads a folder with its layout and empty folders, and dropping files, folders or archives from the computer anywhere on the file manager uploads them to the current folder. A bar shows progress (current item, bytes sent and total, speed and time left) and can cancel (stops the current upload and drops the pending ones); items go up one at a time and it stops at the first failure.
+- To move one or more items, drag their rows onto a folder, `..` or a part of the path, or use **Move to…** (in the row menu or **Move** in the selection bar): the dialog starts at the parent folder, offers **Root** and **Parent folder** in one click, suggests the subfolders and creates the destination folder if missing; it rejects `..` and moving an item to the folder it is already in or a folder into itself.
 
 ## Writing downloads: `CreateIn`, `WriteFile`, `CopyFile`
 
@@ -150,25 +154,29 @@ The menu of every file and folder has **Compress**. The dialog asks for the **Ar
 
 The file list has a checkbox column: one per row (except the `..` link to the parent folder) and one in the header that selects or clears everything in the current folder (it shows a mixed state when only some items are ticked). While something is selected, a bar above the list shows how many items are selected and offers:
 
+- **Move**: opens **Move to…** for the whole selection.
+- **Cut** and **Copy**: put the whole selection on the clipboard (a row's menu does the same for one item).
 - **Compress selected**: one archive with all the selected items, as described above.
 - **Delete selected**: one confirmation for all of them, then one `DELETE /api/servers/{id}/file/{path}` per item, one after another, the same call as the row menu's **Delete**. It stops at the first failure and says how many were deleted before it ("Deleted 2 of 5 items, then it stopped: <reason>").
 - A button to clear the selection.
 
-The selection is cleared when another folder is opened, after **Delete selected** and after compressing two or more items; ticks on items that are gone after a refresh are dropped. There is no copy or cut of a selection (the clipboard holds one item, from the row menu) and no Shift-click to select a range. No new API route is involved: both actions use the existing archive and delete routes.
+The clipboard appears in a bar with **Paste** and a button to clear it. Pasting checks that an item is not moved to its own folder nor a folder into itself (translated errors); folders are copied recursively, one entry at a time. **Cut** and paste moves on the node with `POST /api/servers/{id}/file/{path}?destination=...` (creating the destination folder if missing) instead of downloading and uploading again; **Copy** and paste reads and writes files and folders through the existing read and write routes. In both cases items go one after another and it stops at the first failure, saying how many were moved or pasted before.
+
+The selection is cleared when another folder is opened, after **Delete selected**, after **Move**, after **Cut** or **Copy** in the selection bar, and after compressing two or more items; ticks on items that are gone after a refresh are dropped. There is no Shift-click to select a range. No new API route is involved: compressing, deleting, copying and moving use the existing routes.
 
 ### `POST /api/servers/{id}/extract/{filename}`
 
 Extracts `{filename}` into the folder given in `destination` (relative to the server root; empty means the root):
 
 ```bash
-curl -X POST "https://panel.example.com/api/servers/abc123/extract/uploads/pack.zip?destination=uploads&skipRoot" \
+curl -X POST "https://panel.example.com/api/servers/abc123/extract/uploads/pack.zip?destination=uploads" \
   -H "Authorization: Bearer <token>"
 ```
 
 | Parameter | Meaning |
 |-----------|---------|
 | `destination` | Target folder inside the server. |
-| `skipRoot` | Present (with any value or none): drops the archive's single top folder, if it has one. The file manager always sends it and extracts next to the archive. |
+| `skipRoot` | Optional. Present (with any value or none): drops the archive's single top folder, if it has one. The file manager does not send it: **Unarchive** extracts the archive as it was packed into the current folder, next to the archive (a top-level folder stays a folder and a lone file comes out as a file). |
 
 | Answer | When |
 |--------|------|

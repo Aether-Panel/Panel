@@ -157,7 +157,7 @@ Política de retención:
   - Las entradas de actividad de los servidores de más de 90 días se borran (se comprueba como mucho una vez por hora, al anotar nueva actividad).
   - Los archivos rotados de los registros del panel se borran a los `logRetentionDays` días (14 por defecto; `0` los conserva todos).
   - Cada servidor guarda sus 10 informes de caída más recientes.
-  - Las sesiones dejan de funcionar tras 1 hora sin actividad; se borran al cerrar sesión, al cambiar la contraseña y al borrar la cuenta. Las caducadas se eliminan de la base de datos como mucho una vez por hora, al crearse una sesión nueva.
+  - Por defecto las sesiones dejan de funcionar tras 1 hora sin actividad; cada cuenta puede ampliar o desactivar ese límite en **Configuración de la cuenta** (desactivado equivale a 400 días; las sesiones de clientes OAuth2 mantienen 1 hora fija). Se borran al cerrar sesión, al cambiar la contraseña y al borrar la cuenta. Las caducadas se eliminan de la base de datos como mucho una vez por hora, al crearse una sesión nueva.
   - Borrar una cuenta borra sus permisos, clientes OAuth2, sesiones, códigos de recuperación de 2FA, restablecimientos de contraseña pendientes, claves SSH y preferencias de la interfaz. Sus entradas del registro de accesos y de actividad de los servidores se quedan hasta que la limpieza de 90 días las quita.
 - Cuentas de Discord: mientras seas miembro del servidor
 - Sugerencias y votos: se mantienen como referencia del proyecto
@@ -170,7 +170,7 @@ El panel pone estas cookies:
 
 | Cookie | La pone | Qué guarda | Duración |
 |--------|---------|------------|----------|
-| `skypanel_auth` | El panel, al iniciar sesión | El token de la sesión. `HttpOnly`, `SameSite=Lax` y `Secure` siempre que se accede al panel por HTTPS. | 1 hora, renovada mientras se usa el panel |
+| `skypanel_auth` | El panel, al iniciar sesión | El token de la sesión. `HttpOnly`, `SameSite=Lax` y `Secure` siempre que se accede al panel por HTTPS. | 1 hora por defecto, o la caducidad elegida por la cuenta (hasta 400 días si se desactiva); renovada mientras se usa el panel |
 | `session` | El panel, durante un inicio de sesión con autenticación en dos pasos | El correo de la cuenta y la hora, entre el paso de la contraseña y el del código. Firmada con la clave de sesión del panel. Sus opciones salen de `panel.web.cookies.*`. | `panel.web.cookies.age` (30 días por defecto) |
 | `sidebar_state` | La interfaz web | Si la barra lateral está abierta o plegada | 7 días |
 

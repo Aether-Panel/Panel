@@ -157,7 +157,7 @@ Retention policy:
   - Server activity entries older than 90 days are deleted (checked at most once an hour, when new activity is recorded).
   - Rotated panel log files are deleted after `logRetentionDays` days (14 by default; `0` keeps them all).
   - A server keeps its 10 newest crash reports.
-  - Sessions stop working after 1 hour without activity; they are deleted on sign-out, on a password change and when the account is deleted. Expired ones are removed from the database at most once an hour, when a new session is created.
+  - By default sessions stop working after 1 hour without activity; each account can extend or disable that limit in **Account Settings** (disabled equals 400 days; OAuth2 client sessions keep a fixed 1 hour). They are deleted on sign-out, on a password change and when the account is deleted. Expired ones are removed from the database at most once an hour, when a new session is created.
   - Deleting an account deletes its permissions, OAuth2 clients, sessions, 2FA recovery codes, pending password resets, SSH keys and interface preferences. Its access log and server activity entries stay until the 90-day pruning removes them.
 - Discord accounts: as long as you are a server member
 - Suggestions and votes: kept as project reference
@@ -170,7 +170,7 @@ The panel sets these cookies:
 
 | Cookie | Set by | What it holds | Lifetime |
 |--------|--------|---------------|----------|
-| `skypanel_auth` | Panel, on sign-in | The session token. `HttpOnly`, `SameSite=Lax`, and `Secure` whenever the panel is reached over HTTPS. | 1 hour, renewed while you use the panel |
+| `skypanel_auth` | Panel, on sign-in | The session token. `HttpOnly`, `SameSite=Lax`, and `Secure` whenever the panel is reached over HTTPS. | 1 hour by default, or the expiry chosen by the account (up to 400 days if disabled); renewed while you use the panel |
 | `session` | Panel, during a sign-in with two-factor authentication | The account's email and the time, between the password step and the code step. Signed with the panel's session key. Its options come from `panel.web.cookies.*`. | `panel.web.cookies.age` (30 days by default) |
 | `sidebar_state` | The web interface | Whether the sidebar is open or collapsed | 7 days |
 

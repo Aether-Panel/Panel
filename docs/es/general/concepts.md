@@ -45,7 +45,7 @@ Un **servidor** es una instancia de un juego o aplicación que se ejecuta en un 
 - **Identificador**: letras, números, `-` y `_`, de 1 a 20 caracteres, sin empezar por `-` ni `_`. El asistente lo forma con el nombre más un sufijo aleatorio; el nombre en sí es texto libre.
 - **Definición**: el nodo guarda una definición JSON por servidor con sus variables, pasos de instalación, comando de arranque y entorno. Empieza siendo una copia de la plantilla.
 - **Entorno**: Docker. La instalación Docker desactiva los entornos que se ejecutan en el host con `docker.disallowHost`, y el asistente solo ofrece Docker.
-- **Recursos**: CPU (porcentaje de un núcleo, así que 200 son dos núcleos), memoria (MB), disco (MB) y prioridad de E/S de disco, guardados en las variables `cpu`, `memory`, `disk` e `io`. Solo un administrador los cambia.
+- **Recursos**: CPU (porcentaje de un núcleo, así que 200 son dos núcleos), memoria y disco (en el panel se escriben en MiB, con su equivalente en GiB debajo) y prioridad de E/S de disco, guardados en las variables `cpu`, `memory`, `disk` e `io`. Solo un administrador los cambia.
 - **Puertos**: un puerto principal y puertos extra (`port2`, `port3`…), cada uno publicado por TCP y UDP. El propietario puede elegir cuál de los puertos asignados es el principal y ponerles notas; solo un administrador asigna puertos.
 - **Ciclo de vida**: crear → instalar (ejecuta los pasos de instalación de la plantilla; es automático justo después de crearlo mientras `panel.servers.autoInstall` esté activado) → iniciar / detener / reiniciar / forzar → reinstalar → borrar. Un servidor que se cae se reinicia según su ajuste de reinicio automático, y la caída queda registrada.
 - **Propietario y subusuarios**: cada servidor tiene un propietario (el cliente al que pertenece) y puede tener subusuarios con exactamente los permisos que el propietario les dé.
@@ -90,7 +90,7 @@ Todo sobre scopes, propietarios, subusuarios, roles y claves API de facturación
 
 | Método | Lo usa |
 |--------|--------|
-| Cookie de sesión `skypanel_auth` | La interfaz web. Las sesiones duran 1 hora de inactividad y se renuevan mientras hay actividad. |
+| Cookie de sesión `skypanel_auth` | La interfaz web. Por defecto las sesiones duran 1 hora de inactividad, configurable por cuenta (o sin caducidad; ver [Seguridad](./security.md#inicio-de-sesión-y-sesiones)), y se renuevan mientras hay actividad. |
 | `Authorization: Bearer <token>` | Clientes de la API. El mismo token de sesión, o un token OAuth2. |
 | OAuth2 (`/oauth2/token`) | `client_credentials` para clientes OAuth2 y nodos, `password` para las comprobaciones de contraseñas SFTP de los nodos remotos. Cada usuario crea sus propios clientes con `self.clients`. |
 | Secreto del nodo (`/auth/sftp-key`) | Comprobación de claves SFTP desde los nodos remotos: `Authorization: Bearer <secreto del nodo>`. |

@@ -45,7 +45,7 @@ A **server** is one game or application instance running on a node.
 - **Identifier**: letters, digits, `-` and `_`, 1 to 20 characters, not starting with `-` or `_`. The wizard builds it from the name plus a random suffix; the name itself is free text.
 - **Definition**: the node keeps a JSON definition per server with its variables, install steps, run command and environment. It starts as a copy of the template.
 - **Environment**: Docker. The Docker install turns off the host environments with `docker.disallowHost`, and the wizard only offers Docker.
-- **Resources**: CPU (percent of one core, so 200 is two cores), memory (MB), disk (MB) and disk I/O priority, stored as the `cpu`, `memory`, `disk` and `io` variables. Only an administrator changes them.
+- **Resources**: CPU (percent of one core, so 200 is two cores), memory and disk (typed in MiB in the panel, with their GiB equivalent shown underneath) and disk I/O priority, stored as the `cpu`, `memory`, `disk` and `io` variables. Only an administrator changes them.
 - **Ports**: a primary port and extra ports (`port2`, `port3`…), each published over TCP and UDP. The owner can choose which assigned port is the primary one and label them; only an administrator assigns ports.
 - **Lifecycle**: create → install (runs the template's install steps; automatic right after creation while `panel.servers.autoInstall` is on) → start / stop / restart / kill → reinstall → delete. A server that crashes is restarted according to its auto-restart setting, and the crash is recorded.
 - **Owner and sub-users**: every server has an owner (the customer it belongs to) and may have sub-users with exactly the permissions the owner gives them.
@@ -90,7 +90,7 @@ Everything about scopes, owners, sub-users, roles and billing API keys is in the
 
 | Method | Used by |
 |--------|---------|
-| Session cookie `skypanel_auth` | The web interface. Sessions last 1 hour of inactivity and are renewed while active. |
+| Session cookie `skypanel_auth` | The web interface. By default sessions last 1 hour of inactivity, configurable per account (or with no expiry; see [Security](./security.md#sign-in-and-sessions)), and are renewed while active. |
 | `Authorization: Bearer <token>` | API clients. The same session token, or an OAuth2 token. |
 | OAuth2 (`/oauth2/token`) | `client_credentials` for OAuth2 clients and nodes, `password` for SFTP password checks from remote nodes. Users create their own clients with `self.clients`. |
 | Node secret (`/auth/sftp-key`) | SFTP key checks from remote nodes: `Authorization: Bearer <node secret>`. |

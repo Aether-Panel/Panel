@@ -49,6 +49,8 @@ Because the folder is outside the server root, the server's users cannot see or 
 
 - **20 versions per file**: when a 21st is recorded, the oldest of that file is deleted.
 - **50 MiB per server** in total: when the history of all files together exceeds it, the oldest versions across every file are deleted first until it fits.
+- **Deleting** a file or folder from the panel also removes its stored versions (for a folder, those of everything inside it), so they do not come back for a new file with the same name.
+- **Moving or renaming** a file or folder from the panel carries its history to the new path (files inside a moved folder keep theirs). Any orphaned history left at the new path by an earlier file is discarded.
 - The whole history of a server is deleted when the server is deleted.
 - Cloning a server does not copy its file history ([Cloning servers](./cloning.md)).
 
@@ -101,7 +103,7 @@ The history folder is placed under the servers folder, `daemon.data.servers` (de
 - Files over 1 MiB, binary files and file types outside the list are never recorded.
 - 20 versions per file and 50 MiB per server; older versions are deleted without notice.
 - Restoring replaces the whole file; there is no line-by-line merge.
-- Deleting or renaming a file does not move its history; a renamed file starts a new history (the old one stays until the server's cap pushes it out or the server is deleted).
+- Only deletes and moves made from the panel update the history: deleting removes the file's versions (and a folder's with everything inside it), and renaming or moving carries them along. If a file is moved over SFTP or by the game, its old history stays at the previous path until the server's cap pushes it out or the server is deleted.
 
 ## Troubleshooting
 

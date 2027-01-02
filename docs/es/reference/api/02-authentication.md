@@ -37,11 +37,11 @@ En `/api` y `/auth/reauth`, la cabecera `Authorization` tiene prioridad sobre la
 
 ### Sesiones
 
-Una sesión es un token aleatorio que el panel guarda como hash (SHA-256). Dura **1 hora** y se desliza: cada petición autenticada la renueva cuando queda menos de la mitad de la hora, de modo que solo termina tras una hora sin actividad. La crean `POST /auth/login`, `/auth/otp`, `/auth/register`, `/auth/reauth` y `/auth/sso`. Las sesiones caducadas se rechazan de inmediato y sus filas se borran más tarde: al crear una sesión también se eliminan las caducadas, como mucho una vez por hora.
+Una sesión es un token aleatorio que el panel guarda como hash (SHA-256). Por defecto dura **1 hora** y se desliza: cada petición autenticada la renueva cuando queda menos de la mitad de su duración, de modo que solo termina tras ese tiempo sin actividad. Cada usuario puede cambiar la duración en **Configuración de la cuenta → Caducidad de la sesión** (`session_expiration`: de 1 a 8760 horas, 1 hora por defecto, o `never` para no caducar por inactividad, con un máximo efectivo de 400 días); las sesiones de clientes OAuth2 mantienen siempre 1 hora. La crean `POST /auth/login`, `/auth/otp`, `/auth/register`, `/auth/reauth` y `/auth/sso`. Las sesiones caducadas se rechazan de inmediato y sus filas se borran más tarde: al crear una sesión también se eliminan las caducadas, como mucho una vez por hora.
 
 El token llega al cliente de dos formas:
 
-- la cookie `skypanel_auth`: `Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age=3600` (se renueva en cada petición autenticada con la cookie) y `Secure` cuando la petición llegó por HTTPS (directamente o con `X-Forwarded-Proto: https`) o cuando `panel.web.cookies.secure` está activado;
+- la cookie `skypanel_auth`: `Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age` igual a la duración elegida por la cuenta en segundos (`3600` por defecto; `34560000` con `never`), renovada en cada petición autenticada con la cookie, y `Secure` cuando la petición llegó por HTTPS (directamente o con `X-Forwarded-Proto: https`) o cuando `panel.web.cookies.secure` está activado;
 - el campo `session` de la respuesta de inicio de sesión, para usarlo como token bearer.
 
 Una segunda cookie, `session`, la firma el panel y solo contiene el paso de 2FA pendiente (el correo y la hora del paso de la contraseña). Sus atributos salen de `panel.web.cookies.*` (`path`, `domain`, `age`, `secure`, `httpOnly`, `sameSite`, por defecto `Strict`).

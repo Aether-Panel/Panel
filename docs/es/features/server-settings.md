@@ -14,6 +14,7 @@ La pestaña se divide en secciones. Cada una solo aparece si se tiene el permiso
 | **Límites de recursos** (etiqueta `Solo administradores`) | CPU, memoria, disco y prioridad de disco | Administradores (`admin`, `server.admin`, `server.admin.config.view` o `server.admin.config.manage`) | `server.data.edit.admin` |
 | **Puertos** | Puertos asignados, el principal y una nota por puerto | `server.data.view` | Puertos: `server.data.edit.admin`. Notas: `server.data.edit` |
 | **Condiciones de inicio automático** | Iniciar en el arranque, Reiniciar en caso de fallo, Reiniciar al detener | Todo el que ve la pestaña | `server.flags.edit` |
+| **Arranque y argumentos de JVM** (solo Minecraft Java) | La línea de comando de arranque efectiva y el campo **Argumentos de JVM (Flags de inicio)** | Todo el que ve la pestaña | `server.data.edit` (se guarda como variable `jvmArgs`) |
 | **Configuración de plugins** | Habilitar pestaña de plugins (solo Minecraft Java) | Todo el que ve la pestaña | Cualquiera (es una preferencia del navegador, ver más abajo) |
 | Grupos de la plantilla (una sección por grupo) | Las variables de la plantilla, agrupadas como las define la plantilla | Todo el que ve la pestaña | `server.data.edit` (las variables marcadas como no editables por el usuario necesitan `server.data.edit.admin`) |
 | **Variables** | Variables de la plantilla que no pertenecen a ningún grupo | Todo el que ve la pestaña | Igual que la anterior |
@@ -27,7 +28,7 @@ Cuando algo cambia aparece una barra abajo con **Tienes cambios sin guardar**, *
 
 Al pulsar **Guardar cambios** se envían varias peticiones en este orden:
 
-1. **Variables**: las variables editables por el usuario van a `POST /api/servers/:id/data`. Las que la plantilla marca con `userEdit: false` (CPU, memoria, disco y similares) se envían aparte a `PUT /api/servers/:id/data` cuando se tiene `server.data.edit.admin`; la ruta sin permisos de administrador las ignora.
+1. **Variables**: las variables editables por el usuario (incluida `jvmArgs` en Minecraft) van a `POST /api/servers/:id/data`. Las que la plantilla marca con `userEdit: false` (CPU, memoria, disco y similares) se envían aparte a `PUT /api/servers/:id/data` cuando se tiene `server.data.edit.admin`; la ruta sin permisos de administrador las ignora.
 2. **Condiciones de inicio automático**: van a `POST /api/servers/:id/flags`.
 3. **Nombre**: si ha cambiado, `PUT /api/servers/:id/name/:name`.
 4. **Solo Minecraft Java**: si entre las variables enviadas estaban `motd`, `ip` o `port`, el panel reescribe esas claves (`motd`, `server-ip`, `server-port`) en `server.properties`. Si el archivo aún no existe se crea solo con esas claves; cualquier otro error al leerlo cancela el guardado para no sobrescribir el archivo.
@@ -39,11 +40,11 @@ La definición del servidor nunca se envía desde esta pestaña: los administrad
 ### Límites de recursos
 
 - **CPU asignada** (`%`): 100% equivale a un hilo del procesador.
-- **Memoria RAM** (MB): límite estricto de memoria del contenedor.
-- **Espacio en disco** (MB): al llenarse, el servidor se detiene y no arranca ni acepta archivos nuevos hasta que se libere espacio. Cómo se mide y qué se bloquea está en [Servidores: límite de disco](../backend/04-servers.md).
+- **Memoria RAM** (MiB, con el equivalente en GiB bajo el campo mientras se escribe): límite estricto de memoria del contenedor.
+- **Espacio en disco** (MiB, con el equivalente en GiB bajo el campo mientras se escribe): al llenarse, el servidor se detiene y no arranca ni acepta archivos nuevos hasta que se libere espacio. Cómo se mide y qué se bloquea está en [Servidores: límite de disco](../backend/04-servers.md).
 - **Prioridad de disco** (`io`): reparto de lectura y escritura de disco frente a los demás servidores del nodo, de 10 a 1000; 500 es un reparto igual. Detalles en [Servidores: prioridad de disco](../backend/04-servers.md).
 
-El panel guarda los nuevos límites solo cuando el nodo los acepta, así que la página nunca muestra límites que el contenedor no tenga. Los valores negativos se rechazan. En servidores divididos con Splitter, un subservidor debe caber en lo que le queda libre a su padre, y un padre no puede bajar de lo que ya usan sus subservidores (ver [Subservidores](./sub-servers.md)).
+El panel guarda los nuevos límites solo cuando el nodo los acepta, así que la página nunca muestra límites que el contenedor no tenga. Los valores negativos se rechazan. En las variables del servidor y en la API estos límites se llaman `memory` y `disk`: el valor numérico es el mismo que se escribe en MiB (la referencia de la API los sigue llamando MB). En servidores divididos con Splitter, un subservidor debe caber en lo que le queda libre a su padre, y un padre no puede bajar de lo que ya usan sus subservidores (ver [Subservidores](./sub-servers.md)).
 
 ### Puertos
 
@@ -66,6 +67,15 @@ Reglas que se comprueban al guardar:
 
 Las caídas también se registran y se notifican; ver [Informes de caídas](./crash-reports.md).
 
+### Arranque y argumentos de JVM (Minecraft Java)
+
+En los servidores Minecraft (`minecraft` o `minecraft-java`) aparece una sección con:
+
+- **Línea de comando de arranque**: vista previa de solo lectura del comando efectivo, ya sustituidos `${memory}`, `${javaversion}` y `${jvmArgs}` (y con los argumentos insertados antes de `-jar` o `@libraries/` si el comando de la plantilla no incluye `${jvmArgs}`).
+- **Argumentos de JVM (Flags de inicio)**: variable `jvmArgs`, texto libre con las opciones de Java que se pasan al arrancar. **Usar Flags de Aikar (Recomendado)** rellena un conjunto de flags de G1GC; **Limpiar argumentos** lo vacía.
+
+Se guarda con las variables (`POST /api/servers/:id/data`, permiso `server.data.edit`) y no aparece como una variable más en la pestaña. El daemon acepta `jvmArgs` como editable por el usuario en servidores Minecraft aunque la plantilla lo marque de otra forma. El cambio se aplica en el siguiente arranque; si la plantilla no usa `${jvmArgs}` en su comando, el daemon lo inserta delante de `-jar ` o de `@libraries/`.
+
 ### Interruptor de la pestaña de plugins
 
 **Habilitar pestaña de plugins** solo muestra u oculta la pestaña **Plugins** de ese servidor. Se guarda en el navegador (`localStorage`), no en el servidor: solo afecta al navegador donde se cambió y no a otros usuarios.
@@ -85,7 +95,7 @@ Para añadir un puerto (administradores): **Puertos → Añadir puerto**, escrib
 | Método y ruta | Permiso | Para qué |
 |---|---|---|
 | `GET /api/servers/:id/data` | `server.data.view` | Leer las variables |
-| `POST /api/servers/:id/data` | `server.data.edit` | Guardar variables editables por el usuario |
+| `POST /api/servers/:id/data` | `server.data.edit` | Guardar variables editables por el usuario (en Minecraft, también `jvmArgs`) |
 | `PUT /api/servers/:id/data` | `server.data.edit.admin` | Guardar variables de administrador, `cpu`/`memory`/`disk`, `ip`/`port`, `ports` + `primaryPort`, `portNotes` |
 | `PUT /api/servers/:id/port-settings` | `server.data.edit` | Cambiar el puerto principal entre los asignados y/o sustituir `portNotes` |
 | `GET /api/servers/:id/flags` | `server.flags.view` o `server.flags.edit` | Leer las condiciones de inicio automático |

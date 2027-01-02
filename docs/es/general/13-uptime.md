@@ -96,7 +96,7 @@ El mismo cálculo (con los periodos recortados a la ventana) para todos los serv
 
 | Método | Ruta | Permiso | Descripción |
 |--------|------|---------|-------------|
-| GET | `/api/uptime` | `admin` o `uptime.view` | Resumen de todos los servidores visibles |
+| GET | `/api/uptime` | `admin`, `uptime.view` o `login` | Resumen de todos los servidores visibles |
 | GET | `/api/uptime/:serverId` | `server.view` sobre ese servidor | Detalle e historial de un servidor |
 
 Parámetros de consulta (los valores menores que 1 o no numéricos vuelven al valor por defecto; los que superan el máximo se recortan):
@@ -106,11 +106,11 @@ Parámetros de consulta (los valores menores que 1 o no numéricos vuelven al va
 | `days` | ambos | 30 | 365 | Periodo que se calcula |
 | `limit` | `/api/uptime/:serverId` | 50 | 200 | Número de filas de historial |
 
-El scope `uptime.view` se describe en la [referencia de scopes](scopes-reference.md).
+`GET /api/uptime` acepta `admin`, `uptime.view` o `login`, así que cualquier usuario con sesión puede consultarlo; el scope `uptime.view` se describe en la [referencia de scopes](scopes-reference.md).
 
 ### `GET /api/uptime`
 
-- Los administradores ven todos los servidores. El resto de usuarios (con `uptime.view`) solo ven los servidores a los que tienen acceso.
+- Los administradores ven todos los servidores. El resto de usuarios solo ven los servidores a los que tienen acceso.
 - Todos los servidores se leen por páginas (1000 por consulta), así que ninguno desaparece del resumen.
 - El estado en vivo de cada servidor se pregunta a su nodo en paralelo (como máximo 16 peticiones a la vez, 5 segundos de límite cada una). Un nodo que no responde hace que sus servidores cuenten como apagados.
 - Los servidores sin datos guardados reciben una entrada mínima: si ahora están encendidos cuentan como encendidos todo el periodo (100 %); si no, como apagados todo el periodo (0 %).

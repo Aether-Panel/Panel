@@ -14,6 +14,7 @@ The tab is split into sections. Each one only shows when you hold the permission
 | **Resource Limits** (`Admins only` badge) | CPU, memory, disk and disk priority | Administrators (`admin`, `server.admin`, `server.admin.config.view` or `server.admin.config.manage`) | `server.data.edit.admin` |
 | **Ports** | Assigned ports, the primary one and a note per port | `server.data.view` | Ports: `server.data.edit.admin`. Notes: `server.data.edit` |
 | **Auto Start Conditions** | Start on Boot, Restart on Crash, Restart on Stop | Everyone with the tab | `server.flags.edit` |
+| **Startup and JVM Arguments** (Minecraft Java only) | The effective startup command line and the **JVM Arguments (Startup Flags)** field | Everyone with the tab | `server.data.edit` (saved as the `jvmArgs` variable) |
 | **Plugin Settings** | Enable Plugins Tab (Minecraft Java only) | Everyone with the tab | Anyone (it is a browser preference, see below) |
 | Template groups (one section per group) | The template's variables, grouped as the template defines them | Everyone with the tab | `server.data.edit` (variables marked as not user-editable need `server.data.edit.admin`) |
 | **Variables** | Template variables that do not belong to any group | Everyone with the tab | Same as above |
@@ -27,7 +28,7 @@ When something changes, a bar appears at the bottom with **You have unsaved chan
 
 Pressing **Save Changes** sends several requests in this order:
 
-1. **Variables**: the user-editable variables go to `POST /api/servers/:id/data`. Variables the template marks with `userEdit: false` (CPU, memory, disk and similar) are sent separately to `PUT /api/servers/:id/data` when you hold `server.data.edit.admin`; the non-admin route skips them.
+1. **Variables**: the user-editable variables (including `jvmArgs` on Minecraft) go to `POST /api/servers/:id/data`. Variables the template marks with `userEdit: false` (CPU, memory, disk and similar) are sent separately to `PUT /api/servers/:id/data` when you hold `server.data.edit.admin`; the non-admin route skips them.
 2. **Auto-start conditions** go to `POST /api/servers/:id/flags`.
 3. **Name**: if it changed, `PUT /api/servers/:id/name/:name`.
 4. **Minecraft Java only**: if `motd`, `ip` or `port` were among the variables sent, the panel rewrites those keys (`motd`, `server-ip`, `server-port`) in `server.properties`. If the file does not exist yet it is created with just those keys; any other read error cancels the save so the file is never overwritten.
@@ -39,11 +40,11 @@ The server definition itself is never sent from this tab: administrators edit it
 ### Resource limits
 
 - **Allocated CPU** (`%`): 100% is one processor thread.
-- **RAM Memory** (MB): hard container memory limit.
-- **Disk Space** (MB): when it fills up, the server stops and does not start or accept new files until space is freed. How it is measured and what is blocked is in [Servers: Disk limit](../backend/04-servers.md).
+- **RAM Memory** (MiB, with the GiB equivalent shown under the field as you type): hard container memory limit.
+- **Disk Space** (MiB, with the GiB equivalent shown under the field as you type): when it fills up, the server stops and does not start or accept new files until space is freed. How it is measured and what is blocked is in [Servers: Disk limit](../backend/04-servers.md).
 - **Disk priority** (`io`): share of disk reads and writes against the node's other servers, from 10 to 1000; 500 is an even share. Details in [Servers: Disk priority](../backend/04-servers.md).
 
-The panel stores the new limits only after the node accepts them, so the page never shows limits the container does not have. Negative values are rejected. For servers split with Splitter, a sub-server must fit in what its parent has left, and a parent cannot go below what its sub-servers already use (see [Sub-servers](./sub-servers.md)).
+The panel stores the new limits only after the node accepts them, so the page never shows limits the container does not have. Negative values are rejected. In the server variables and the API these limits are called `memory` and `disk`: the numeric value is the same one typed in MiB (the API reference still calls them MB). For servers split with Splitter, a sub-server must fit in what its parent has left, and a parent cannot go below what its sub-servers already use (see [Sub-servers](./sub-servers.md)).
 
 ### Ports
 
@@ -66,6 +67,15 @@ Rules checked when saving:
 
 Crashes are also recorded and reported; see [Crash reports](./crash-reports.md).
 
+### Startup and JVM arguments (Minecraft Java)
+
+Minecraft servers (`minecraft` or `minecraft-java`) get a section with:
+
+- **Startup command line**: read-only preview of the effective command, with `${memory}`, `${javaversion}` and `${jvmArgs}` already replaced (and the arguments inserted before `-jar` or `@libraries/` when the template command does not include `${jvmArgs}`).
+- **JVM Arguments (Startup Flags)**: the `jvmArgs` variable, free text with the Java options passed on startup. **Use Aikar Flags (Recommended)** fills a set of G1GC flags; **Clear arguments** empties it.
+
+It is saved with the variables (`POST /api/servers/:id/data`, scope `server.data.edit`) and does not appear as just another variable in the tab. The daemon accepts `jvmArgs` as user-editable on Minecraft servers even when the template marks it otherwise. The change applies on the next start; if the template does not use `${jvmArgs}` in its command, the daemon inserts it before `-jar ` or `@libraries/`.
+
 ### Plugin tab switch
 
 **Enable Plugins Tab** only shows or hides the **Plugins** tab of that server. It is saved in the browser (`localStorage`), not on the server, so it applies only to the browser where it was changed and does not affect other users.
@@ -85,7 +95,7 @@ To add a port (administrators): **Ports → Add port**, type the number and save
 | Method and path | Scope | Purpose |
 |---|---|---|
 | `GET /api/servers/:id/data` | `server.data.view` | Read the variables |
-| `POST /api/servers/:id/data` | `server.data.edit` | Save user-editable variables |
+| `POST /api/servers/:id/data` | `server.data.edit` | Save user-editable variables (on Minecraft, including `jvmArgs`) |
 | `PUT /api/servers/:id/data` | `server.data.edit.admin` | Save admin variables, `cpu`/`memory`/`disk`, `ip`/`port`, `ports` + `primaryPort`, `portNotes` |
 | `PUT /api/servers/:id/port-settings` | `server.data.edit` | Change the primary port among the assigned ones and/or replace `portNotes` |
 | `GET /api/servers/:id/flags` | `server.flags.view` or `server.flags.edit` | Read the auto-start conditions |

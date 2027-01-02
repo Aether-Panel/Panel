@@ -57,7 +57,7 @@ Nodos, configuración del panel, claves de API, plantillas, versiones de juego, 
 | DELETE | `/api/extensions/:id` | `admin` | Desinstala |
 | POST | `/api/extensions/:id/test` | `admin` | Envía un evento de prueba |
 | GET, HEAD | `/api/extension-files/:id/*path` | Pública | Archivos de una extensión encendida |
-| GET | `/api/uptime` | uno de `admin`, `uptime.view` | Disponibilidad de todos los servidores visibles |
+| GET | `/api/uptime` | uno de `admin`, `uptime.view`, `login` | Disponibilidad de todos los servidores visibles |
 | GET | `/api/uptime/:serverId` | `server.view` | Disponibilidad de un servidor |
 
 ## Nodos

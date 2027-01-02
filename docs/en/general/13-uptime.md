@@ -96,7 +96,7 @@ The same calculation (with the periods clipped to the window) for all servers at
 
 | Method | Path | Permission | Description |
 |--------|------|------------|-------------|
-| GET | `/api/uptime` | `admin` or `uptime.view` | Summary of every visible server |
+| GET | `/api/uptime` | `admin`, `uptime.view` or `login` | Summary of every visible server |
 | GET | `/api/uptime/:serverId` | `server.view` on that server | Detail and history of one server |
 
 Query parameters (values below 1 or not numeric fall back to the default; values above the maximum are capped):
@@ -106,11 +106,11 @@ Query parameters (values below 1 or not numeric fall back to the default; values
 | `days` | both | 30 | 365 | Period to calculate |
 | `limit` | `/api/uptime/:serverId` | 50 | 200 | Number of history rows |
 
-The `uptime.view` scope is described in the [scopes reference](scopes-reference.md).
+`GET /api/uptime` accepts `admin`, `uptime.view` or `login`, so any signed-in user can query it; the `uptime.view` scope is described in the [scopes reference](scopes-reference.md).
 
 ### `GET /api/uptime`
 
-- Administrators see every server. Other users (with `uptime.view`) only see servers they have access to.
+- Administrators see every server. Other users only see servers they have access to.
 - All servers are read page by page (1000 per query), so no server is dropped from the summary.
 - The live state of each server is asked to its node in parallel (at most 16 requests at once, 5-second timeout each). A node that does not answer makes its servers count as stopped.
 - Servers with no stored data get a minimal entry: if they are running now they count as running for the whole period (100 %), otherwise as stopped for the whole period (0 %).

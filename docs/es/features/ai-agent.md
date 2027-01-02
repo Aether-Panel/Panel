@@ -69,7 +69,7 @@ Una solicitud es válida durante **10 minutos**, se puede responder **una vez**,
 ### Dónde quedan registrados los cambios
 
 - **Registro de actividad.** Cada cambio que hizo el asistente se registra en el [registro de actividad](./activity-and-access-log.md) del servidor a nombre de quien lo pidió, con la ruta (u `origen → destino`), por ejemplo *usó el asistente para editar el archivo `server.properties`*. Aparecen en el filtro **Archivos**. Las lecturas no se registran.
-- **Historial de archivos.** Las ediciones y sobrescrituras guardan el texto anterior en el [historial de versiones](./file-history.md) del archivo con las reglas habituales (archivos de configuración y de texto de hasta 1 MiB). Los archivos nuevos, las copias, los movimientos y los borrados no tienen una versión a la que volver.
+- **Historial de archivos.** Las ediciones y sobrescrituras guardan el texto anterior en el [historial de versiones](./file-history.md) del archivo con las reglas habituales (archivos de configuración y de texto de hasta 1 MiB). Los archivos nuevos y las copias empiezan sin historial; mover o renombrar traslada el historial del archivo (o de una carpeta con su contenido) y borrar elimina sus versiones.
 - Los borrados no se pueden deshacer desde el panel: conviene pedir al asistente que copie antes el archivo o la carpeta, o hacer una [copia de seguridad](./backups.md).
 
 ## Uso

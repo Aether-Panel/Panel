@@ -99,7 +99,7 @@ What the users get: the owner holds the full owner set (console, files, backups,
 
 ### Step 3: Configuration
 
-**Resources.** CPU (percent of one core: 100 is one core, 200 two), RAM (MB), disk (MB) and disk priority. They start with the template's values (or 100 % CPU, 1024 MB, 10240 MB and 500). The wizard warns you, under the fields, when:
+**Resources.** CPU (percent of one core: 100 is one core, 200 two), RAM (MiB), disk (MiB) and disk priority. Under the RAM and disk fields their GiB equivalent is shown as you type. They start with the template's values (or 100 % CPU, 1024 MiB, 10240 MiB and 500). The wizard warns you, under the fields, when:
 
 - the RAM is more than the node has (red), more than it has free right now, or less than the template recommends (amber);
 - the node is low on disk or has less free disk than the limit you set.

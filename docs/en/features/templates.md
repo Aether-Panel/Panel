@@ -61,7 +61,7 @@ In the list, each template's **⋯** menu has **Duplicate** and, on local ones, 
 
 - In the **Duplicate** search, the down arrow moves into the list and **Enter** opens the first result (only once something has been typed).
 - A copy keeps its source's name when no local template has it; otherwise it becomes `<name>-copy` (or `-copy-2`…) and its display name gets "(copy)" added.
-- Base templates write their variables' texts (display name and description) in the language of whoever creates them: that is what server creators will read. The Minecraft one uses Paper; vanilla means swapping the `paperdl` step for `mojangdl`. The Steam one leaves the `appid` and the executable empty (and required): fill them in before saving, or whoever creates the server will have to type them.
+- Base templates write their variables' texts (display name and description) in the language of whoever creates them: that is what server creators will read. The Minecraft one uses Paper and includes the `jvmArgs` variable (empty by default) and `${jvmArgs}` in the Java arguments; vanilla means swapping the `paperdl` step for `mojangdl`. The Steam one leaves the `appid` and the executable empty (and required): fill them in before saving, or whoever creates the server will have to type them.
 - They all use only `ghcr.io/aether-panel/*` or official images, and the panel accepts each of them when saved (the Steam one once its `appid` and executable are filled in).
 
 #### The page
